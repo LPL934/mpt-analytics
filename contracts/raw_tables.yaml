@@ -1,0 +1,114 @@
+# Contrat des tables brutes.
+#
+# L'extraction réelle (jalon 4) et le simulateur (jalon 1) produisent exactement ces tables et
+# ces colonnes. Les tests du simulateur vérifient ce contrat ; les tests dbt le vérifieront aussi
+# à l'entrée de l'entrepôt.
+#
+# Colonnes communes à toutes les tables :
+#   source            real | simulated, jamais nul
+#   loaded_at         horodatage UTC du chargement
+#   scenario_version  version de simulator/scenario.yaml, nul pour le réel
+#
+# Clés : HMAC hexadécimal pour le réel, préfixe « sim_ » pour le simulé.
+
+common_columns:
+  source: string
+  loaded_at: timestamp
+  scenario_version: string
+
+tables:
+  orgs:
+    grain: un espace entreprise (instantané quotidien)
+    columns:
+      org_key: string
+      metier: string            # nul tant que le jalon 2 n'est pas livré pour le réel
+      plan: string
+      working_days: string      # "1,2,3,4,5,6"
+      created_at: timestamp
+      deleted_at: timestamp
+
+  drivers:
+    grain: un livreur (instantané quotidien)
+    columns:
+      driver_key: string
+      org_key: string
+      vehicle_type: string
+      work_start_time: string   # "HH:MM"
+      work_end_time: string
+      has_email: bool
+      has_phone: bool
+      is_active: bool
+      created_at: timestamp
+
+  routes:
+    grain: une tournée publiée (livreur × jour)
+    columns:
+      route_key: string
+      org_key: string
+      driver_key: string
+      route_date: date
+      stops_count: int
+      distance_km: float
+      duration_min: int
+      published_at: timestamp
+
+  stop_facts:
+    grain: un arrêt d'une tournée publiée
+    columns:
+      stop_key: string
+      route_key: string
+      stop_rank: int            # 1 = premier arrêt
+      planned_arrival: string   # "HH:MM", heure de Paris
+      tw_start: string          # nul si pas de créneau
+      tw_end: string
+      is_planned_late: bool     # arrivée prévue après la fin du créneau
+      travel_min_from_prev: float
+      geocode_approximate: bool
+      is_redelivery: bool
+      redelivery_reason: string # absent | deferred | nul
+
+  stop_status_history:
+    grain: un changement de statut
+    columns:
+      stop_key: string
+      route_key: string
+      status: string            # pending | delivered | absent | deferred
+      changed_at: timestamp
+
+  product_events:
+    grain: un événement produit
+    columns:
+      event_id: string
+      org_key: string           # nul pour un utilisateur sans compte
+      device_key: string        # nul sans consentement ou pour un espace
+      event: string
+      props: string             # JSON
+      created_at: timestamp
+
+  feedback:
+    grain: une réponse au questionnaire
+    columns:
+      feedback_id: string
+      org_key: string
+      metier: string
+      outil_precedent: string
+      frequence: string
+      rating_global: int
+      rating_optim: int
+      rating_ui: int
+      rating_geocoding: int
+      comment_optim: string     # texte filtré
+      comment_ui: string
+      manque: string
+      created_at: timestamp
+
+# Tables propres au simulé, jamais présentes pour le réel. Elles servent uniquement à
+# évaluer les analyses et les modèles (vérité terrain) et ne sont jamais utilisées comme variables.
+simulated_only:
+  feedback_labels:
+    grain: un thème présent dans une réponse simulée
+    columns:
+      feedback_id: string
+      field: string             # comment_optim | comment_ui | manque
+      topic: string
+      sentiment: string         # positif | neutre | negatif

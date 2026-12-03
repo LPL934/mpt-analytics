@@ -1,0 +1,3 @@
+feedback_id,org_key,metier,outil_precedent,frequence,rating_global,rating_optim,rating_ui,rating_geocoding,comment_optim,comment_ui,manque,created_at,source,loaded_at,scenario_version
+sim_fb_20261127_0033,sim_org_0033,fleuriste,excel,hebdomadaire,5,4,4,5,,,,2026-11-26 16:08:57.718814+00:00,simulated,2026-11-30 03:00:00+00:00,1.0.0
+sim_fb_20261128_0033,sim_org_0033,fleuriste,google_maps,ponctuel,4,4,5,4,,,,2026-11-27 17:08:04.986521+00:00,simulated,2026-11-30 03:00:00+00:00,1.0.0

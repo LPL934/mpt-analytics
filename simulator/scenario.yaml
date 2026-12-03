@@ -1,0 +1,90 @@
+# Scénario du simulateur MPT Analytics.
+#
+# Ce fichier est la « vérité terrain » : il décrit les effets injectés volontairement dans les
+# données simulées. Les modèles (jalons 5 à 9) ne doivent JAMAIS le lire. Il sert uniquement à
+# vérifier, après coup, qu'une analyse retrouve bien un effet connu.
+#
+# Toute modification qui change les données générées doit incrémenter `version`.
+
+version: "1.0.0"
+seed: 20261203
+
+population:
+  # Les espaces simulés sont créés entre ces deux dates, au fil de l'eau.
+  start: "2026-01-01"
+  end: "2027-12-31"
+  orgs: 300
+  devices: 2500            # appareils d'utilisateurs sans compte
+  device_consent_rate: 0.6 # part ayant accepté la mesure d'audience
+
+metiers:
+  # weight : part des espaces. drivers : bornes du nombre de livreurs.
+  # stops : bornes du nombre d'arrêts par tournée. start : heure de départ typique.
+  # travel_min : temps moyen entre deux arrêts. tw_rate : part des arrêts avec créneau.
+  # days : jours travaillés (1 = lundi ... 7 = dimanche).
+  # absence_logit : effet du métier sur le risque d'absence (0 = référence).
+  boulangerie:      {weight: 0.22, drivers: [1, 3], stops: [15, 45], start: "06:00", travel_min: 4.0, tw_rate: 0.15, days: [2, 3, 4, 5, 6, 7], absence_logit: 0.0}
+  fleuriste:        {weight: 0.16, drivers: [1, 2], stops: [5, 25],  start: "09:00", travel_min: 9.0, tw_rate: 0.55, days: [2, 3, 4, 5, 6],    absence_logit: 0.35}
+  pharmacie:        {weight: 0.14, drivers: [1, 2], stops: [8, 30],  start: "10:00", travel_min: 6.0, tw_rate: 0.40, days: [1, 2, 3, 4, 5, 6], absence_logit: -0.3}
+  sante_domicile:   {weight: 0.18, drivers: [1, 6], stops: [8, 18],  start: "07:30", travel_min: 8.0, tw_rate: 0.80, days: [1, 2, 3, 4, 5, 6, 7], absence_logit: -1.2}
+  coursier:         {weight: 0.18, drivers: [2, 8], stops: [20, 60], start: "08:30", travel_min: 5.0, tw_rate: 0.30, days: [1, 2, 3, 4, 5],    absence_logit: 0.2}
+  traiteur:         {weight: 0.12, drivers: [1, 3], stops: [5, 20],  start: "10:00", travel_min: 10.0, tw_rate: 0.70, days: [2, 3, 4, 5, 6],   absence_logit: 0.1}
+
+vehicles:
+  # vitesse moyenne en ville (km/h) et part des livreurs
+  bike:    {speed_kmh: 14, weight: 0.12}
+  scooter: {speed_kmh: 22, weight: 0.18}
+  car:     {speed_kmh: 26, weight: 0.50}
+  van:     {speed_kmh: 24, weight: 0.20}
+
+lifecycle:
+  activation_rate: 0.45      # part des espaces qui publient au moins une tournée
+  activation_delay_days: 4   # délai moyen avant la première publication (loi exponentielle)
+  weekly_churn: 0.06         # probabilité d'abandon par semaine, espaces sans fonction équipe
+  weekly_churn_team: 0.025   # idem, espaces utilisant les fonctions équipe
+  team_rate: 0.35            # part des espaces à plusieurs livreurs qui utilisent les fonctions équipe
+  day_activity: 0.75         # probabilité de publier un jour travaillé, espace actif
+  driver_day_presence: 0.85  # probabilité qu'un livreur ait une tournée ce jour-là
+  status_tracking_rate: 0.55 # part des espaces dont les livreurs saisissent les statuts
+  service_min: 5             # durée de service par arrêt
+
+absence:
+  # Probabilité d'absence au premier passage, en logit (logit(p) = ln(p / (1 - p))).
+  # base -2.9 ≈ 5,2 %. Les effets s'additionnent.
+  base_logit: -2.9
+  slots:
+    # tranche de l'heure d'arrivée prévue → effet
+    - {from: "06:00", to: "08:00", logit: -0.4}
+    - {from: "11:30", to: "14:00", logit: 0.9}
+    - {from: "17:30", to: "20:00", logit: -0.3}
+  weekday:
+    # 1 = lundi ... 7 = dimanche
+    6: 0.3
+    7: -0.2
+  planned_late_logit: 1.1      # arrivée prévue après la fin du créneau
+  no_window_logit: 0.25        # arrêt sans créneau
+  rank_logit_per_10: 0.08      # effet par tranche de 10 arrêts de rang
+  deferred_rate: 0.02          # part des arrêts reportés par le livreur
+  same_day_retry_rate: 0.35    # absent puis livré plus tard dans la journée
+  planned_late_rate: 0.12      # part des arrêts à créneau dont l'arrivée prévue dépasse le créneau
+
+seasonality:
+  # Multiplicateur du nombre d'arrêts pour un métier autour d'une date.
+  - {metier: fleuriste, rule: saint_valentin, days_before: 2, factor: 2.5}
+  - {metier: fleuriste, rule: fete_des_meres, days_before: 2, factor: 2.2}
+  - {metier: boulangerie, rule: weekend, factor: 1.3}
+  - {metier: traiteur, rule: december, factor: 1.4}
+  - {metier: boulangerie, rule: december, factor: 1.15}
+
+anonymous:
+  daily_sessions_per_100_devices: 6  # calculs sans compte par jour pour 100 appareils actifs
+  weekly_churn: 0.15
+
+feedback:
+  daily_rate_per_org: 0.03  # probabilité qu'un espace actif réponde au questionnaire un jour donné
+  text_rate: 0.6             # part des réponses avec texte libre
+
+quality_anomalies:
+  # Anomalies injectées pour que les tests dbt aient quelque chose à attraper.
+  duplicate_status_rate: 0.001
+  orphan_status_rate: 0.0005

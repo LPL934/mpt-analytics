@@ -1,0 +1,108 @@
+# Plan du jalon 2 : collecte dans le produit
+
+> Statut : **en attente de validation par Lucas**. Aucun code produit n'est écrit avant validation (règle du dépôt produit : « toute tâche non triviale commence par une phase de vérification et un plan »).
+>
+> Vérification faite sur `main` du dépôt produit le 3 décembre 2026, après la fusion de la correction RGPD.
+
+## Résumé
+
+Cinq ajouts au produit, livrés en **une branche et une PR** (`feat(analytics): collecte pour l'entrepôt analytique`), avec 4 migrations versionnées et leurs fichiers de retour arrière, appliquées d'abord sur `mpt-staging`. Pas de nouvelle dépendance. Pas de modification de `lib/optimizer.ts`, `lib/routing.ts` ni `lib/geocoding.ts`. Pas de changement des liens livreurs `/d/{token}`. Les écritures analytiques ne peuvent jamais faire échouer une publication ou une saisie de statut : même principe que `track()` dans `lib/events.ts`.
+
+## Constats de la vérification
+
+1. **Publication** (`app/api/publish/route.ts`) : une republication met à jour la ligne `published_routes` existante (même `id`) avec un nouveau payload. Les lignes `stop_facts` d'une tournée doivent donc être **remplacées** à chaque publication, pas ajoutées.
+2. Toutes les données nécessaires à `stop_facts` sont déjà dans `route.timeline` côté serveur au moment de la publication : `arrivalTime`, `stop.timeWindow`, `isLate`, `travelMinFromPrev`, `stop.geocodeApproximate`, `stop.rescheduledFrom.reason`. Rien à changer côté navigateur.
+3. **Statuts** (`app/api/d/[token]/status/route.ts`) : `upsert` sur `(published_route_id, stop_id)`, idempotence par `client_event_id`, deux chemins de repli pour des colonnes anciennes. L'historique s'écrit après un `upsert` réussi, et pas sur une réponse idempotente (déjà traitée).
+4. **Événement `route_optimized`** : envoyé par `components/app/OptimizeContext.tsx` via `sendProductEvent`, validé par la liste blanche de `app/api/events/route.ts`. Le consentement se lit avec `readConsent()` (`lib/consent.ts`, clé `mpt-consent-v1`).
+5. **Réglages de l'espace** : `app/app/parametres/entreprise/page.tsx` + `PATCH /api/org` (`app/api/org/route.ts`). La table `organizations` n'a pas de colonne métier.
+6. **Base** : `pgcrypto` (HMAC) et `supabase_vault` (stockage du sel secret) sont déjà installés en production.
+
+## Les 5 ajouts
+
+### 1. Table `stop_facts`
+
+Migration `supabase/migrations/2026120X000001_analytics_stop_facts.sql` (+ `.rollback.sql`).
+
+| Colonne | Type | Origine |
+| --- | --- | --- |
+| `published_route_id` | uuid, FK `published_routes(id)` `ON DELETE CASCADE` | |
+| `organization_id` | text | pour la RLS et la purge |
+| `stop_id` | text | `timeline[i].stop.id` |
+| `stop_rank` | smallint | position dans `timeline` (1 = premier) |
+| `planned_arrival` | time | `arrivalTime` |
+| `tw_start`, `tw_end` | time, nullables | `stop.timeWindow` |
+| `is_planned_late` | boolean | `isLate` |
+| `travel_min_from_prev` | numeric(6,1), nullable | `travelMinFromPrev` |
+| `geocode_approximate` | boolean | `stop.geocodeApproximate` |
+| `redelivery_reason` | text, nullable, `absent` ou `deferred` | `stop.rescheduledFrom.reason` |
+| `created_at` | timestamptz | |
+
+Clé primaire `(published_route_id, stop_id)`. RLS activée, aucune politique : accès par le service role seulement, comme `product_events`.
+
+**Code** : nouvelle fonction `stopFactsFromTimeline()` dans `lib/route-metrics.ts` (même rôle que `metricsFromPayload`, testée par Vitest), appelée dans la boucle de publication après une écriture réussie : `delete` des lignes de la tournée, puis `insert`. Erreur journalisée, jamais propagée.
+
+### 2. Table `stop_status_history`
+
+Migration `2026120X000002_analytics_stop_status_history.sql` (+ rollback).
+
+Colonnes : `id` (uuid), `published_route_id` (FK, cascade), `organization_id`, `stop_id`, `status` (`stop_status_enum`), `changed_at` (timestamptz). Index sur `(published_route_id, stop_id, changed_at)`. Append-only : aucune mise à jour ni suppression hors cascade.
+
+**Code** : un `insert` dans `app/api/d/[token]/status/route.ts`, sur le chemin principal et le premier chemin de repli, jamais sur la réponse idempotente. Erreur ignorée.
+
+### 3. Métier de l'espace entreprise
+
+Migration `2026120X000003_org_metier.sql` (+ rollback) : `organizations.metier text` nullable, contrainte sur la liste de `FeedbackMetier` (`boulangerie`, `fleuriste`, `pharmacie`, `sante_domicile`, `coursier`, `traiteur`, `autre`).
+
+**Code** :
+- un menu déroulant facultatif « Votre métier » dans `app/app/parametres/entreprise/page.tsx`, avec les primitives de la refonte ;
+- `PATCH /api/org` accepte et valide `metier`.
+
+Le libellé exact et l'emplacement sont à valider (voir questions). La classification LLM des espaces existants à partir du nom est reportée au jalon 6 : elle demande l'API Claude côté produit, à cadrer à part.
+
+### 4. Identifiant d'appareil anonyme, derrière le consentement
+
+Sans migration : l'identifiant voyage dans `props` de `route_optimized`.
+
+**Code** :
+- `lib/device-id.ts` : si `readConsent()?.analytics` est vrai, lit ou crée un UUID aléatoire en `localStorage` (`mpt-device-v1`). Sinon, ne renvoie rien et supprime un identifiant existant (retrait du consentement).
+- `OptimizeContext.tsx` ajoute `device_id` aux propriétés quand il existe, pour les utilisateurs sans compte uniquement.
+- `app/api/events/route.ts` : `device_id` ajouté à la liste blanche de `route_optimized`, avec validation de format UUID.
+
+Ce n'est pas de l'état d'interface : rien dans `lib/store.ts`.
+
+### 5. Schéma `analytics` et rôle en lecture seule
+
+Migration `2026120X000004_analytics_schema.sql` (+ rollback).
+
+- Schéma `analytics`, fonction `analytics.k(text)` qui renvoie `encode(hmac(valeur, sel, 'sha256'), 'hex')`. Le sel est lu dans Vault (`analytics_hmac_salt`). Fonction `SECURITY DEFINER`, `search_path` vide.
+- Vues qui suivent `contracts/raw_tables.yaml` du dépôt analytique : `orgs`, `drivers`, `routes`, `stop_facts`, `stop_status`, `stop_status_history`, `product_events`, `feedback` (sans `email`, texte libre filtré par `regexp_replace` : e-mails, téléphones, numéros de voie), `deleted_orgs` (pour la purge).
+- Chaque vue ajoute `source = 'real'` et remplace tout identifiant par `analytics.k(...)`.
+- Rôle `analytics_reader` : `USAGE` sur `analytics`, `SELECT` sur ses vues, rien d'autre. Il n'a aucun accès au schéma `public`.
+
+**Actions manuelles de Lucas**, hors migration car ce sont des secrets :
+1. créer le secret Vault `analytics_hmac_salt` (valeur aléatoire de 32 octets) sur staging puis sur production ;
+2. définir le mot de passe du rôle `analytics_reader` ;
+3. mettre ces informations de connexion dans les secrets GitHub Actions de `mpt-analytics` (jalon 4).
+
+## Tests
+
+- **Vitest** : `stopFactsFromTimeline()` (créneaux nuls, arrêts re-livrés, arrondis), validation de `device_id` dans la liste blanche, `lib/device-id.ts` avec et sans consentement.
+- **SQL sur `mpt-staging`** :
+  - le rôle `analytics_reader` ne lit ni `public.organizations` ni `public.contacts` ;
+  - aucune vue n'expose de colonne `name`, `email`, `phone` ou `address` ;
+  - deux appels de `analytics.k` donnent la même clé.
+- **Parcours sur une Preview** : publier deux fois la même tournée (les `stop_facts` sont remplacés, pas doublés), saisir absent puis livré (2 lignes d'historique), choisir un métier, refuser puis accepter le consentement.
+
+## Déploiement
+
+1. Migrations appliquées sur `mpt-staging`, tests SQL ci-dessus.
+2. PR ouverte par Lucas via le lien de comparaison, Preview testée.
+3. Fusion. Puis migrations sur la production, dans l'ordre 1 → 4, après création du secret Vault.
+4. Mise à jour de la politique de confidentialité (texte à valider par Lucas, voir ci-dessous).
+
+## Questions à valider
+
+1. **Une seule PR** pour les 5 ajouts, ou deux : d'abord 1 + 2 (les plus urgents, invisibles pour l'utilisateur), puis 3 + 4 + 5 ? Recommandation : deux PR, pour collecter `stop_facts` dès que possible.
+2. **Champ métier** : libellé « Votre métier » dans les réglages de l'espace entreprise, facultatif. Faut-il aussi le proposer à la création de l'espace ?
+3. **Politique de confidentialité et bandeau** : les textes du site sont repris tels quels, donc je propose un texte et tu le valides avant intégration. Deux ajouts : le traitement analytique (finalité, base légale, durée, sous-traitants) et la mention de l'identifiant d'appareil dans la catégorie « mesure d'audience ».
+4. **Durée de conservation** de l'entrepôt : 25 mois glissants proposés (`docs/rgpd.md`).
