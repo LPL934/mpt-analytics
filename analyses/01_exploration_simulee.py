@@ -121,6 +121,38 @@ section("Km et minutes par arrêt (ratio des sommes)", eff[["tournees", "km_par_
 weekly = r.groupby(r["route_date"].dt.to_period("W").astype(str))["org_key"].nunique()
 section("Espaces ayant publié, par semaine (8 dernières)", weekly.tail(8).to_frame("espaces"))
 
+# %% [markdown]
+# ## 6. Aperçu du volet 1 : ce que coûtent les échecs
+#
+# Formule de `docs/kpi.md`, hypothèses de `hypotheses/couts.yaml` (valeurs centrales). C'est un
+# aperçu : le calcul de référence sera fait dans dbt au jalon 3.
+
+# %%
+import yaml
+
+H = yaml.safe_load(Path("hypotheses/couts.yaml").read_text(encoding="utf-8"))
+g = H["global"]
+per_route = routes.assign(min_stop=routes["duration_min"] / routes["stops_count"],
+                          km_stop=routes["distance_km"] / routes["stops_count"])[["route_key", "min_stop", "km_stop"]]
+fail = df[df["status"].isin(["absent", "deferred"])].merge(per_route, on="route_key")
+hyp = pd.DataFrame(H["metiers"]).T
+fail = fail.join(hyp[["panier_moyen", "taux_perte_produit"]].astype(float), on="metier")
+fail["cout"] = (fail["min_stop"] / 60 * g["cout_horaire_livreur"]["valeur"] + fail["km_stop"] * g["cout_km"]["valeur"]
+                + g["minutes_gestion_echec"]["valeur"] / 60 * g["cout_horaire_livreur"]["valeur"]
+                + fail["panier_moyen"] * fail["taux_perte_produit"])
+months = df["route_date"].dt.to_period("M").nunique()
+orgs_per_metier = df.groupby("metier")["org_key"].nunique()
+cost = fail.groupby("metier").agg(echecs=("stop_key", "size"), cout_unitaire=("cout", "mean"), cout_total=("cout", "sum"))
+cost["cout_par_espace_mois"] = cost["cout_total"] / orgs_per_metier / months
+cost = cost.sort_values("cout_par_espace_mois", ascending=False).round(1)
+section("Coût des échecs par métier (simulé, hypothèses centrales)", cost,
+        f"Sur {months} mois simulés. Coût unitaire en euros par échec, coût par espace et par mois en euros. "
+        "Les métiers à panier élevé et périssable (traiteur, fleuriste) dominent : ce sont les cibles naturelles de l'offre Pro.")
+
+wtp = feedback.dropna(subset=["prix_max_mensuel"]).groupby("metier")["prix_max_mensuel"].agg(reponses="size", mediane="median")
+section("Disposition à payer déclarée (simulé)", wtp,
+        "Prix mensuel maximal accepté pour une offre d'alertes. Échantillon petit : à lire comme un ordre de grandeur.")
+
 # %%
 out = Path("docs/exploration-simulee.md")
 header = ("# Exploration des données simulées\n\n"

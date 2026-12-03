@@ -90,6 +90,7 @@ Une ligne par changement de statut : `stop_key`, `route_key`, `status`, `changed
 | `rating_*` | ✅ | |
 | `comment_optim`, `comment_ui`, `manque`, `outil_precedent_detail` | 🔢 filtré | passés par le filtre de données personnelles avant export |
 | `email` | ❌ | |
+| `panier_moyen_tranche`, `prix_max_mensuel` (jalon 2, ajout 6) | ✅ | réponses fermées |
 | `context` | ✅ | indicateurs techniques de la tournée (nombre d'arrêts, km…) |
 | `created_at` | ✅ | |
 

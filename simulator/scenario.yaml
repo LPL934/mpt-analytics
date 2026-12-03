@@ -6,7 +6,7 @@
 #
 # Toute modification qui change les données générées doit incrémenter `version`.
 
-version: "1.0.0"
+version: "1.1.0"
 seed: 20261203
 
 population:
@@ -28,7 +28,7 @@ metiers:
   pharmacie:        {weight: 0.14, drivers: [1, 2], stops: [8, 30],  start: "10:00", travel_min: 6.0, tw_rate: 0.40, days: [1, 2, 3, 4, 5, 6], absence_logit: -0.3}
   sante_domicile:   {weight: 0.18, drivers: [1, 6], stops: [8, 18],  start: "07:30", travel_min: 8.0, tw_rate: 0.80, days: [1, 2, 3, 4, 5, 6, 7], absence_logit: -1.2}
   coursier:         {weight: 0.18, drivers: [2, 8], stops: [20, 60], start: "08:30", travel_min: 5.0, tw_rate: 0.30, days: [1, 2, 3, 4, 5],    absence_logit: 0.2}
-  traiteur:         {weight: 0.12, drivers: [1, 3], stops: [5, 20],  start: "10:00", travel_min: 10.0, tw_rate: 0.70, days: [2, 3, 4, 5, 6],   absence_logit: 0.1}
+  traiteur:         {weight: 0.12, drivers: [1, 3], stops: [5, 20],  start: "10:00", travel_min: 10.0, tw_rate: 0.70, days: [2, 3, 4, 5, 6],   absence_logit: -0.5}
 
 vehicles:
   # vitesse moyenne en ville (km/h) et part des livreurs
@@ -81,6 +81,16 @@ anonymous:
   weekly_churn: 0.15
 
 feedback:
+  # Questions du questionnaire ajoutées au jalon 2 (ajout 6) : panier moyen et disposition à payer.
+  # basket_eur : panier moyen réel du monde simulé, par métier (tranches déclarées autour de cette valeur).
+  # wtp_eur : prix mensuel moyen accepté pour une offre « Pro » d'alertes anti-absence, par métier,
+  # plus wtp_per_extra_driver par livreur au-delà du premier. Réponses arrondies aux paliers proposés.
+  answer_rate: 0.7
+  wtp_options: [0, 5, 10, 15, 20, 30, 50]
+  wtp_sd: 6
+  wtp_per_extra_driver: 3
+  basket_eur:  {boulangerie: 25, fleuriste: 55, pharmacie: 40, sante_domicile: 0, coursier: 0, traiteur: 120}
+  wtp_eur:     {boulangerie: 6,  fleuriste: 15, pharmacie: 8,  sante_domicile: 10, coursier: 12, traiteur: 18}
   daily_rate_per_org: 0.03  # probabilité qu'un espace actif réponde au questionnaire un jour donné
   text_rate: 0.6             # part des réponses avec texte libre
 

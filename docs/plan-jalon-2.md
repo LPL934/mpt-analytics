@@ -6,7 +6,7 @@
 
 ## Résumé
 
-Cinq ajouts au produit, livrés en **une branche et une PR** (`feat(analytics): collecte pour l'entrepôt analytique`), avec 4 migrations versionnées et leurs fichiers de retour arrière, appliquées d'abord sur `mpt-staging`. Pas de nouvelle dépendance. Pas de modification de `lib/optimizer.ts`, `lib/routing.ts` ni `lib/geocoding.ts`. Pas de changement des liens livreurs `/d/{token}`. Les écritures analytiques ne peuvent jamais faire échouer une publication ou une saisie de statut : même principe que `track()` dans `lib/events.ts`.
+Six ajouts au produit, avec 5 migrations versionnées et leurs fichiers de retour arrière, appliquées d'abord sur `mpt-staging`. Pas de nouvelle dépendance. Pas de modification de `lib/optimizer.ts`, `lib/routing.ts` ni `lib/geocoding.ts`. Pas de changement des liens livreurs `/d/{token}`. Les écritures analytiques ne peuvent jamais faire échouer une publication ou une saisie de statut : même principe que `track()` dans `lib/events.ts`.
 
 ## Constats de la vérification
 
@@ -17,7 +17,7 @@ Cinq ajouts au produit, livrés en **une branche et une PR** (`feat(analytics): 
 5. **Réglages de l'espace** : `app/app/parametres/entreprise/page.tsx` + `PATCH /api/org` (`app/api/org/route.ts`). La table `organizations` n'a pas de colonne métier.
 6. **Base** : `pgcrypto` (HMAC) et `supabase_vault` (stockage du sel secret) sont déjà installés en production.
 
-## Les 5 ajouts
+## Les 6 ajouts
 
 ### 1. Table `stop_facts`
 
@@ -57,7 +57,7 @@ Migration `2026120X000003_org_metier.sql` (+ rollback) : `organizations.metier t
 - un menu déroulant facultatif « Votre métier » dans `app/app/parametres/entreprise/page.tsx`, avec les primitives de la refonte ;
 - `PATCH /api/org` accepte et valide `metier`.
 
-Le libellé exact et l'emplacement sont à valider (voir questions). La classification LLM des espaces existants à partir du nom est reportée au jalon 6 : elle demande l'API Claude côté produit, à cadrer à part.
+Le libellé exact et l'emplacement sont à valider (voir questions). La classification LLM des espaces existants à partir du nom est reportée au jalon 9 : elle demande l'API Claude côté produit, à cadrer à part.
 
 ### 4. Identifiant d'appareil anonyme, derrière le consentement
 
@@ -84,6 +84,26 @@ Migration `2026120X000004_analytics_schema.sql` (+ rollback).
 2. définir le mot de passe du rôle `analytics_reader` ;
 3. mettre ces informations de connexion dans les secrets GitHub Actions de `mpt-analytics` (jalon 4).
 
+### 6. Panier moyen et disposition à payer dans le questionnaire
+
+Ajouté le 3 décembre 2026 avec la problématique du projet : sans ces deux réponses, le volet « monétiser » ne repose que sur le simulé.
+
+Migration `2026120X000005_feedback_business.sql` (+ rollback) : deux colonnes nullables sur `feedback`.
+
+| Colonne | Valeurs | Question proposée (texte à valider) |
+| --- | --- | --- |
+| `panier_moyen_tranche` | `0`, `<20`, `20-50`, `50-100`, `>100` | « Quelle est la valeur moyenne d'une de vos livraisons ? » (0 = service sans marchandise : soins, courses) |
+| `prix_max_mensuel` | 0, 5, 10, 15, 20, 30, 50 | « Combien paieriez-vous au maximum par mois pour être alerté, la veille, des livraisons qui risquent d'échouer ? » |
+
+**Code** : deux champs facultatifs dans `components/FeedbackPanel.tsx`, acceptés et validés par `app/api/feedback/route.ts`. Ils remontent dans la vue `analytics.feedback` (ajout 5).
+
+Limite connue : une disposition à payer déclarée surestime en général le prix réellement payé. Le business case le dira et la traitera comme un plafond.
+
+## Ordre de livraison proposé
+
+- **PR A, urgente** : ajouts 1, 2 et 6. Invisibles ou presque pour l'utilisateur, ils démarrent la collecte des coûts d'échec et des réponses sur le prix.
+- **PR B** : ajouts 3, 4 et 5. Le métier, l'identifiant d'appareil et le schéma `analytics` ne sont utiles qu'à l'arrivée de l'entrepôt (jalons 3 et 4).
+
 ## Tests
 
 - **Vitest** : `stopFactsFromTimeline()` (créneaux nuls, arrêts re-livrés, arrondis), validation de `device_id` dans la liste blanche, `lib/device-id.ts` avec et sans consentement.
@@ -97,12 +117,12 @@ Migration `2026120X000004_analytics_schema.sql` (+ rollback).
 
 1. Migrations appliquées sur `mpt-staging`, tests SQL ci-dessus.
 2. PR ouverte par Lucas via le lien de comparaison, Preview testée.
-3. Fusion. Puis migrations sur la production, dans l'ordre 1 → 4, après création du secret Vault.
+3. Fusion. Puis migrations sur la production, dans l'ordre 1 → 5, après création du secret Vault.
 4. Mise à jour de la politique de confidentialité (texte à valider par Lucas, voir ci-dessous).
 
 ## Questions à valider
 
-1. **Une seule PR** pour les 5 ajouts, ou deux : d'abord 1 + 2 (les plus urgents, invisibles pour l'utilisateur), puis 3 + 4 + 5 ? Recommandation : deux PR, pour collecter `stop_facts` dès que possible.
+1. **Deux PR** comme ci-dessus (A : ajouts 1, 2, 6 ; B : ajouts 3, 4, 5), ou une seule ? Recommandation : deux PR, pour collecter les échecs et les réponses sur le prix dès que possible.
 2. **Champ métier** : libellé « Votre métier » dans les réglages de l'espace entreprise, facultatif. Faut-il aussi le proposer à la création de l'espace ?
-3. **Politique de confidentialité et bandeau** : les textes du site sont repris tels quels, donc je propose un texte et tu le valides avant intégration. Deux ajouts : le traitement analytique (finalité, base légale, durée, sous-traitants) et la mention de l'identifiant d'appareil dans la catégorie « mesure d'audience ».
+3. **Textes visibles** : les deux questions du questionnaire (ajout 6) ci-dessus. **Politique de confidentialité et bandeau** : les textes du site sont repris tels quels, donc je propose un texte et tu le valides avant intégration. Deux ajouts : le traitement analytique (finalité, base légale, durée, sous-traitants) et la mention de l'identifiant d'appareil dans la catégorie « mesure d'audience ».
 4. **Durée de conservation** de l'entrepôt : 25 mois glissants proposés (`docs/rgpd.md`).

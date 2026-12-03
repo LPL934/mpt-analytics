@@ -1,68 +1,106 @@
 # Dictionnaire des KPI
 
-> Jalon 0. Chaque KPI est défini une seule fois ici. Les mesures DAX de Power BI et les modèles dbt portent le même nom (colonne « Nom technique »). Toute modification passe par ce fichier, puis par le journal des décisions de `docs/PROJET.md`.
+> Jalon 0, version 2 (3 décembre 2026) : recentrée sur la problématique business du projet. Chaque KPI est défini une seule fois ici. Les mesures DAX de Power BI et les modèles dbt portent le même nom (colonne « Nom technique »). Toute modification passe par ce fichier, puis par le journal des décisions de `docs/PROJET.md`.
+
+## Problématique
+
+**Les livraisons ratées coûtent cher aux artisans. Ma Petite Tournée peut-elle les réduire, et en faire une offre payante ?**
+
+Trois questions, dans l'ordre :
+
+1. **Chiffrer** : combien coûtent les livraisons ratées, à qui, et où se concentrent-elles (métier, créneau, jour) ?
+2. **Réduire** : peut-on prédire les arrêts à risque et éviter une partie des échecs avec une alerte avant la tournée ? Pour quel gain net ?
+3. **Monétiser** : quels segments gagnent le plus, combien sont-ils prêts à payer, et une offre « Pro » est-elle rentable ?
+
+**Indicateur de référence** (north star) : **euros de livraisons ratées évités par mois**, pour les espaces qui utiliseraient l'offre. Il relie les trois volets : le volet 1 donne la base, le volet 2 la part évitable, le volet 3 la part que l'éditeur peut facturer.
 
 ## Conventions
 
-- **Fuseau** : toutes les dates et heures sont en heure de Paris (`Europe/Paris`). Un jour de tournée est la colonne `route_date`, pas la date de publication.
-- **Source** : chaque KPI se calcule par défaut sur une seule source (`real` ou `simulated`), jamais sur les deux mélangées sans que ce soit affiché.
-- **Espace** : un espace entreprise (`org_key`). Les utilisateurs sans compte n'ont pas d'espace : ils n'apparaissent que dans les KPI issus de `route_optimized`.
-- **Arrêt statué** : arrêt d'une tournée publiée dont le livreur a saisi au moins un statut autre que `pending`. Les arrêts jamais statués sont exclus des taux de livraison (on ne sait pas ce qui s'est passé), mais comptés à part dans le KPI « Taux de suivi ».
-- **Premier passage** : le premier statut non `pending` d'un arrêt, d'après `stop_status_history`. Avant le jalon 2, seul le dernier statut est connu ; les KPI concernés sont marqués « après jalon 2 ».
-- **Seuil de diffusion** : un KPI ventilé n'est affiché que si le groupe compte au moins 5 espaces (règle RGPD, voir `docs/rgpd.md`).
+- **Fuseau** : heure de Paris. Le jour d'une tournée est `route_date`.
+- **Source** : chaque KPI se calcule sur une seule source (`real` ou `simulated`), affichée.
+- **Arrêt statué** : arrêt d'une tournée publiée avec au moins un statut autre que `pending`. Seuls les arrêts statués entrent dans les taux.
+- **Premier passage** : premier statut non `pending` d'un arrêt (`stop_status_history`, après jalon 2).
+- **Échec** : premier passage `absent` ou `deferred`.
+- **Hypothèses économiques** : lues dans `hypotheses/couts.yaml`, jamais écrites en dur. Tout montant en euros est affiché avec sa fourchette basse et haute.
+- **Seuil de diffusion** : un groupe de moins de 5 espaces n'est jamais affiché (RGPD).
 
-## 1. Opérations
+## Volet 1 : chiffrer le coût des livraisons ratées
 
-| KPI | Nom technique | Définition | Grain de calcul | Source | Disponible |
-| --- | --- | --- | --- | --- | --- |
-| Taux de livraison réussie | `delivery_success_rate` | arrêts dont le premier passage est `delivered` / arrêts statués | arrêt | `stop_facts` + `stop_status_history` | après jalon 2 |
-| Taux de livraison final | `delivery_final_rate` | arrêts dont le dernier statut est `delivered` / arrêts statués | arrêt | `stop_status` | oui |
-| Taux d'absence | `absence_rate` | arrêts dont le premier passage est `absent` / arrêts statués | arrêt | idem | après jalon 2 |
-| Taux d'absence par créneau | `absence_rate_by_slot` | taux d'absence ventilé par tranche de 30 min de l'heure d'arrivée prévue et par jour de semaine | arrêt | `stop_facts` | après jalon 2 |
-| Taux de report | `deferral_rate` | arrêts dont le premier passage est `deferred` / arrêts statués | arrêt | idem | après jalon 2 |
-| Taux de re-livraison réussie | `redelivery_success_rate` | arrêts `absent` ou `deferred` au premier passage puis `delivered` / arrêts `absent` ou `deferred` au premier passage | arrêt | `stop_status_history` | après jalon 2 |
-| Taux de suivi | `status_coverage_rate` | arrêts statués / arrêts publiés | arrêt | `stop_facts` + `stop_status` | partiel (arrêts publiés via `stops_count`) |
-| Arrivées prévues hors créneau | `planned_late_rate` | arrêts avec créneau dont l'arrivée prévue est après la fin du créneau / arrêts avec créneau | arrêt | `stop_facts` | après jalon 2 |
+### Formules
 
-## 2. Efficacité
+Le coût d'un passage est ce que coûte un arrêt de la tournée, en temps et en kilomètres :
 
-| KPI | Nom technique | Définition | Grain | Source | Disponible |
-| --- | --- | --- | --- | --- | --- |
-| Km par arrêt | `km_per_stop` | somme des km / somme des arrêts (ratio des sommes, pas moyenne des ratios) | tournée | `published_routes` | oui |
-| Minutes par arrêt | `minutes_per_stop` | somme des minutes de tournée / somme des arrêts | tournée | `published_routes` | oui |
-| Arrêts par tournée | `stops_per_route` | moyenne et médiane du nombre d'arrêts par tournée publiée | tournée | `published_routes` | oui |
-| Taux d'arrêts non planifiables | `unplanned_rate` | somme des arrêts non planifiés / somme des arrêts soumis au moteur | calcul | `route_optimized` | oui (depuis le 16/11/2026) |
-| Temps de calcul médian | `compute_ms_p50` | médiane de `compute_ms` par version du moteur | calcul | `route_optimized` | oui |
-| Taux de retouche manuelle | `manual_edit_rate` | calculs suivis d'au moins un `route_manually_edited` le même jour pour le même espace / calculs | calcul | `product_events` | oui (comptes seulement) |
+```latex
+\text{coût\_passage} = \frac{\text{minutes par arrêt}}{60} \times \text{coût horaire} + \text{km par arrêt} \times \text{coût au km}
+```
 
-## 3. Croissance
+Un échec coûte un passage perdu, du temps de gestion et une part du produit :
 
-| KPI | Nom technique | Définition | Grain | Source | Disponible |
-| --- | --- | --- | --- | --- | --- |
-| Nouveaux espaces | `orgs_created` | espaces créés sur la période | espace | `organizations` | oui |
-| Taux d'activation à 7 jours | `activation_rate_7d` | espaces ayant publié au moins une tournée dans les 7 jours suivant leur création / espaces créés (cohorte complète seulement : créés il y a plus de 7 jours) | espace | `organizations` + `published_routes` | oui |
-| Délai d'activation | `time_to_first_publish_days` | médiane du nombre de jours entre création et première publication, espaces activés | espace | idem | oui |
-| Espace actif (semaine) | `org_active_week` | espace ayant publié des tournées sur au moins 3 jours distincts dans une semaine ISO. Même règle que `get_org_kpis()` du produit | espace × semaine | `published_routes` | oui |
-| Espaces actifs | `orgs_active` | nombre d'espaces actifs sur la semaine | semaine | idem | oui |
-| Rétention hebdomadaire par cohorte | `retention_week_n` | part des espaces d'une cohorte (semaine de création) ayant publié au moins une tournée en semaine N après création | cohorte × N | idem | oui |
-| Rétention des utilisateurs sans compte | `anon_retention_week_n` | même définition sur l'identifiant d'appareil anonyme, utilisateurs ayant consenti seulement | appareil | `route_optimized` | après jalon 2 |
-| Entonnoir d'activation | `activation_funnel` | espaces créés → au moins un calcul → au moins une publication → au moins un lien livreur ouvert → actif une semaine | espace | `organizations`, `product_events`, `published_routes` | oui |
+```latex
+\text{coût\_échec} = \text{coût\_passage} + \frac{\text{minutes de gestion}}{60} \times \text{coût horaire} + \text{panier moyen} \times \text{taux de perte produit}
+```
 
-## 4. Produit
+Les minutes et km par arrêt viennent de la tournée elle-même (`duration_min / stops_count`, `distance_km / stops_count`). Le panier, le taux de perte, le coût horaire et le coût au km viennent des hypothèses.
 
-| KPI | Nom technique | Définition | Grain | Source | Disponible |
-| --- | --- | --- | --- | --- | --- |
-| Adoption des fonctions équipe | `team_adoption_rate` | espaces actifs ayant au moins un `team_feature_used` ou au moins un membre non administrateur / espaces actifs | espace × semaine | `product_events`, `org_member_roles` | oui |
-| Taux d'ouverture du portail livreur | `portal_open_rate` | tournées publiées dont le lien a été ouvert au moins une fois le jour de la tournée / tournées publiées | tournée | `product_events` (`portal_opened`) | partiel : l'événement ne porte pas la tournée |
-| Livreurs joignables | `drivers_reachable_rate` | livreurs actifs avec e-mail ou téléphone / livreurs actifs | livreur | `drivers` (indicateurs booléens seulement) | oui |
-| Satisfaction moyenne | `satisfaction_avg` | moyenne de `rating_global` (1 à 5) | réponse | `feedback` | oui |
-| Part de satisfaits | `satisfaction_top2` | réponses avec `rating_global` ≥ 4 / réponses | réponse | `feedback` | oui |
-| Thèmes des retours | `feedback_topic_share` | part des retours mentionnant chaque thème de la taxonomie (classification LLM) | réponse × thème | `fct_feedback` | après jalon 6 |
+### KPI
 
-## 5. Questions métier auxquelles ces KPI répondent
+| KPI | Nom technique | Définition | Disponible |
+| --- | --- | --- | --- |
+| Taux d'échec | `failure_rate` | arrêts en échec au premier passage / arrêts statués | après jalon 2 |
+| Taux d'absence | `absence_rate` | arrêts `absent` au premier passage / arrêts statués | après jalon 2 |
+| Taux d'absence par créneau | `absence_rate_by_slot` | taux d'absence par tranche de 30 min de l'arrivée prévue × jour de semaine | après jalon 2 |
+| Coût unitaire d'un échec | `failure_unit_cost_eur` | `coût_échec` moyen, par métier | après jalon 2 |
+| Coût des échecs | `failure_cost_eur` | somme des `coût_échec` sur la période | après jalon 2 |
+| Coût des échecs par espace et par mois | `failure_cost_per_org_month_eur` | `failure_cost_eur` / espaces actifs / mois | après jalon 2 |
+| Chiffre d'affaires à risque | `revenue_at_risk_eur` | échecs × panier moyen × (1 − taux de reprogrammation) : commandes annulées | après jalon 2 |
+| Concentration des échecs | `failure_cost_top20_slots_share` | part du coût des échecs portée par les 20 % de créneaux (métier × tranche × jour) les plus coûteux | après jalon 2 |
+| Échecs liés au planning | `planned_late_failure_share` | part des échecs sur des arrêts dont l'arrivée prévue dépasse le créneau | après jalon 2 |
 
-1. Les livraisons échouent-elles plus à certaines heures ou certains jours, et les créneaux trop serrés y sont-ils pour quelque chose ?
-2. Le moteur produit-il des tournées efficaces, et les utilisateurs les retouchent-ils ?
-3. Les nouveaux espaces trouvent-ils la valeur vite (activation) et restent-ils (rétention) ?
-4. Les fonctions équipe, futures fonctions payantes, sont-elles adoptées, et les espaces qui les utilisent restent-ils davantage ?
-5. Qu'est-ce qui revient le plus dans les retours des utilisateurs, par métier ?
+Le dernier KPI est le pont vers le volet 2 : une partie des échecs vient du planning lui-même, donc elle est évitable par le produit.
+
+## Volet 2 : réduire les échecs avec l'IA
+
+| KPI | Nom technique | Définition | Disponible |
+| --- | --- | --- | --- |
+| Pouvoir discriminant du modèle | `risk_model_auc` | AUC du modèle de risque d'absence sur les semaines de test (découpage temporel) | jalon 6 |
+| Calibration | `risk_model_brier` | score de Brier sur les semaines de test | jalon 6 |
+| Échecs captés par l'alerte | `alert_capture_rate` | échecs parmi les k % d'arrêts au risque le plus élevé / échecs totaux (courbe pour k = 5 à 50 %) | jalon 6 |
+| Précision de l'alerte | `alert_precision` | échecs parmi les arrêts alertés / arrêts alertés | jalon 6 |
+| Échecs évités estimés | `failures_avoided_est` | échecs captés × réduction relative d'une alerte (hypothèse) | jalon 7 |
+| Gain net estimé | `net_saving_est_eur` | échecs évités × coût unitaire − arrêts alertés × coût d'une alerte | jalon 7 |
+| Gain mesuré (test A/B) | `ab_absence_rate_delta` | taux d'absence du groupe alerté − taux du groupe témoin, avec intervalle de confiance | jalon 7 (simulé), puis réel si l'alerte est construite dans le produit |
+
+Le seuil k optimal est celui qui maximise `net_saving_est_eur` : on le présente comme une courbe, pas comme un chiffre unique.
+
+## Volet 3 : monétiser avec une offre « Pro »
+
+| KPI | Nom technique | Définition | Disponible |
+| --- | --- | --- | --- |
+| Taille des segments | `segment_active_orgs` | espaces actifs par métier et par taille (livreurs) | oui |
+| Valeur par segment | `segment_saving_per_org_month_eur` | gain net estimé par espace et par mois, par segment | jalon 8 |
+| Disposition à payer | `wtp_median_eur` | médiane du prix mensuel maximal déclaré, par segment (questionnaire) | après jalon 2 |
+| Acceptation d'un prix | `wtp_acceptance_rate` | part des répondants dont le prix maximal ≥ prix testé (courbe de demande) | après jalon 2 |
+| Ratio valeur / prix | `value_to_price_ratio` | gain net par espace et par mois / prix de l'offre ; on vise au moins 3 (repère courant en tarification, à discuter, pas une norme) | jalon 8 |
+| Revenu mensuel potentiel | `pro_mrr_potential_eur` | espaces actifs du segment × acceptation au prix choisi × prix | jalon 8 |
+| Point mort | `pro_breakeven_orgs` | nombre d'abonnés qui couvrent les coûts de l'offre (SMS, API LLM, hébergement) | jalon 8 |
+
+Ce volet produit un **business case** : segments cibles, prix recommandé, revenu potentiel en fourchette, et les risques (taille d'échantillon, hypothèses non vérifiées).
+
+## Contexte : santé du produit
+
+Ces KPI ne répondent pas directement à la problématique. Ils servent de contexte (une page du dashboard) et de contrôle : un business case n'a de sens que si les espaces utilisent réellement l'outil.
+
+| KPI | Nom technique | Définition | Disponible |
+| --- | --- | --- | --- |
+| Taux de suivi | `status_coverage_rate` | arrêts statués / arrêts publiés. Conditionne la fiabilité de tout le volet 1 | partiel |
+| Taux de livraison final | `delivery_final_rate` | arrêts dont le dernier statut est `delivered` / arrêts statués | oui |
+| Km par arrêt | `km_per_stop` | somme des km / somme des arrêts | oui |
+| Minutes par arrêt | `minutes_per_stop` | somme des minutes / somme des arrêts | oui |
+| Taux d'arrêts non planifiables | `unplanned_rate` | arrêts non planifiés / arrêts soumis au moteur | oui (depuis le 16/11/2026) |
+| Taux d'activation à 7 jours | `activation_rate_7d` | espaces ayant publié dans les 7 jours suivant leur création / espaces créés | oui |
+| Espaces actifs | `orgs_active` | espaces ayant publié sur au moins 3 jours d'une semaine (règle de `get_org_kpis()`) | oui |
+| Rétention hebdomadaire par cohorte | `retention_week_n` | part d'une cohorte de création ayant publié en semaine N | oui |
+| Adoption des fonctions équipe | `team_adoption_rate` | espaces actifs utilisant au moins une fonction équipe / espaces actifs | oui |
+| Taux d'ouverture du portail livreur | `portal_open_rate` | tournées dont le lien a été ouvert / tournées publiées | partiel |
+| Satisfaction | `satisfaction_avg` | moyenne de `rating_global` | oui |
+| Thèmes des retours | `feedback_topic_share` | part des retours par thème (classification LLM) ; le thème « créneaux » alimente le volet 1 | jalon 9 |

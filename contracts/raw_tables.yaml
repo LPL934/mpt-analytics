@@ -100,6 +100,8 @@ tables:
       comment_optim: string     # texte filtré
       comment_ui: string
       manque: string
+      panier_moyen_tranche: string  # 0 | <20 | 20-50 | 50-100 | >100 ; nul avant le jalon 2 (ajout 6)
+      prix_max_mensuel: int         # palier accepté pour l'offre Pro, en EUR ; nul avant le jalon 2
       created_at: timestamp
 
 # Tables propres au simulé, jamais présentes pour le réel. Elles servent uniquement à

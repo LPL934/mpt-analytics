@@ -1,1 +1,7 @@
 feedback_id,field,topic,sentiment,source,loaded_at,scenario_version
+sim_fb_20261125_0040,manque,portail_livreur,neutre,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261125_0128,comment_optim,multi_livreurs,negatif,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261125_0128,comment_ui,mobile,positif,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261125_0128,manque,portail_livreur,neutre,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261127_0033,comment_ui,simplicite,positif,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261127_0033,manque,recurrence,neutre,simulated,2026-11-30 03:00:00+00:00,1.1.0

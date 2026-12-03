@@ -1,8 +1,8 @@
 """Phrases types des retours simulés, chacune rattachée à un thème et un sentiment connus.
 
 Le thème et le sentiment sont écrits dans la table `feedback_labels` : c'est la vérité terrain
-qui servira à évaluer la classification LLM du jalon 6. La variété est volontairement limitée :
-le jalon 6 complétera ce jeu par des retours annotés à la main.
+qui servira à évaluer la classification LLM du jalon 9. La variété est volontairement limitée :
+le jalon 9 complétera ce jeu par des retours annotés à la main.
 """
 
 # champ du questionnaire → thème → liste de (texte, sentiment)

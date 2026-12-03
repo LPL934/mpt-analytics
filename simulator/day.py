@@ -209,8 +209,16 @@ def _feedback(cfg, rng, out, org, d, publish_min):
         "frequence": str(rng.choice(FREQUENCES, p=FREQUENCES_WEIGHTS)),
         "rating_global": rating(), "rating_optim": rating(), "rating_ui": rating(), "rating_geocoding": rating(),
         "comment_optim": None, "comment_ui": None, "manque": None,
+        "panier_moyen_tranche": None, "prix_max_mensuel": None,
         "created_at": _paris_to_utc(d, publish_min + 15),
     }
+    fb = cfg["feedback"]
+    if rng.random() < fb["answer_rate"]:
+        basket = fb["basket_eur"][org.metier] * rng.lognormal(0, 0.3)
+        row["panier_moyen_tranche"] = _basket_bracket(basket)
+        mu = fb["wtp_eur"][org.metier] + fb["wtp_per_extra_driver"] * (org.h_n_drivers - 1)
+        wish = rng.normal(mu, fb["wtp_sd"])
+        row["prix_max_mensuel"] = max(o for o in fb["wtp_options"] if o <= max(wish, 0))
     if rng.random() < cfg["feedback"]["text_rate"]:
         for field, topics in TEXTS.items():
             if rng.random() < 0.5:
@@ -220,6 +228,15 @@ def _feedback(cfg, rng, out, org, d, publish_min):
             row[field] = text
             out["feedback_labels"].append({"feedback_id": fid, "field": field, "topic": topic, "sentiment": sentiment})
     out["feedback"].append(row)
+
+
+def _basket_bracket(eur: float) -> str:
+    if eur <= 0:
+        return "0"
+    for limit, label in ((20, "<20"), (50, "20-50"), (100, "50-100")):
+        if eur < limit:
+            return label
+    return ">100"
 
 
 def _anonymous(cfg, pop, rng, d, event):
