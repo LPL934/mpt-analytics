@@ -1,0 +1,11 @@
+# Données : seul data/sample_simulated/ est versionné
+data/*
+!data/sample_simulated/
+*.csv
+*.parquet
+!data/sample_simulated/**
+*.pbix
+.env
+.env.*
+__pycache__/
+.venv/
