@@ -11,7 +11,7 @@
 | Données traitées | Voir `docs/inventaire-donnees.md`. Aucun nom, adresse, coordonnée GPS, e-mail ni téléphone. Identifiants remplacés par un HMAC-SHA256 avec un sel secret conservé côté produit. |
 | Destinataires | L'éditeur. Sous-traitants : Google Cloud (BigQuery, région `europe-west9`, Paris), GitHub (exécution du pipeline, aucune donnée réelle stockée), Anthropic (API Claude : texte de retours filtré et chiffres agrégés uniquement). |
 | Transferts hors UE | Entrepôt dans l'UE. L'appel à l'API Claude implique un transfert vers les États-Unis : limité à des textes filtrés et à des agrégats, à couvrir par les garanties contractuelles du fournisseur (à vérifier au jalon 9). |
-| Durée de conservation | Proposition à valider : données détaillées 25 mois glissants ; agrégats sans identifiant (au moins 5 espaces par groupe) sans limite. |
+| Durée de conservation | Validé le 3 décembre 2026 : données détaillées 25 mois glissants ; agrégats sans identifiant (au moins 5 espaces par groupe) sans limite. |
 | Purge | Un espace supprimé dans le produit (`organizations.deleted_at`) ou un compte supprimé entraîne la suppression de ses lignes dans l'entrepôt au chargement suivant : la liste des clés supprimées est extraite chaque nuit. |
 | Sécurité | Rôle Postgres dédié en lecture seule sur le seul schéma `analytics`. Clé de compte de service BigQuery dans les secrets GitHub. Dataset `raw_real` accessible au seul compte de service et à l'éditeur. Aucune donnée réelle dans le dépôt public. |
 | Droits des personnes | Exercés auprès de l'éditeur comme pour le reste du service. Un droit d'effacement exercé dans le produit se propage par la purge ci-dessus. |

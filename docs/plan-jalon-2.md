@@ -1,6 +1,6 @@
 # Plan du jalon 2 : collecte dans le produit
 
-> Statut : **en attente de validation par Lucas**. Aucun code produit n'est écrit avant validation (règle du dépôt produit : « toute tâche non triviale commence par une phase de vérification et un plan »).
+> Statut : **validé par Lucas le 3 décembre 2026** (décisions en fin de document). PR A écrite (branche `claude/project-thread-5shpqf` du dépôt produit), PR B à suivre.
 >
 > Vérification faite sur `main` du dépôt produit le 3 décembre 2026, après la fusion de la correction RGPD.
 
@@ -29,13 +29,15 @@ Migration `supabase/migrations/2026120X000001_analytics_stop_facts.sql` (+ `.rol
 | `organization_id` | text | pour la RLS et la purge |
 | `stop_id` | text | `timeline[i].stop.id` |
 | `stop_rank` | smallint | position dans `timeline` (1 = premier) |
-| `planned_arrival` | time | `arrivalTime` |
-| `tw_start`, `tw_end` | time, nullables | `stop.timeWindow` |
+| `planned_arrival_min` | smallint, minutes depuis minuit | `arrivalTime` |
+| `tw_start_min`, `tw_end_min` | smallint, nullables | `stop.timeWindow` |
 | `is_planned_late` | boolean | `isLate` |
 | `travel_min_from_prev` | numeric(6,1), nullable | `travelMinFromPrev` |
 | `geocode_approximate` | boolean | `stop.geocodeApproximate` |
 | `redelivery_reason` | text, nullable, `absent` ou `deferred` | `stop.rescheduledFrom.reason` |
 | `created_at` | timestamptz | |
+
+Les heures sont stockées en minutes : les créneaux peuvent dépasser minuit dans le payload, et les comparaisons sont plus simples. La vue `analytics.stop_facts` (ajout 5) les convertit en `HH:MM` pour suivre le contrat.
 
 Clé primaire `(published_route_id, stop_id)`. RLS activée, aucune politique : accès par le service role seulement, comme `product_events`.
 
@@ -51,13 +53,12 @@ Colonnes : `id` (uuid), `published_route_id` (FK, cascade), `organization_id`, `
 
 ### 3. Métier de l'espace entreprise
 
-Migration `2026120X000003_org_metier.sql` (+ rollback) : `organizations.metier text` nullable, contrainte sur la liste de `FeedbackMetier` (`boulangerie`, `fleuriste`, `pharmacie`, `sante_domicile`, `coursier`, `traiteur`, `autre`).
+Migration `2026120X000003_org_metier.sql` (+ rollback) : `organizations.metier text` nullable, contrainte sur une liste large de métiers (en plus de ceux de `FeedbackMetier` : épicerie, primeur, boucherie-charcuterie, fromagerie, caviste, restauration, livraison de repas, pressing, artisan du bâtiment, plombier-chauffagiste, électricien, paysagiste, vente à distance, association, collectivité…, la liste exacte sera dans la PR), plus `autre`. Colonne `metier_autre text` nullable (80 caractères au plus) pour le champ libre quand `autre` est choisi.
 
-**Code** :
-- un menu déroulant facultatif « Votre métier » dans `app/app/parametres/entreprise/page.tsx`, avec les primitives de la refonte ;
-- `PATCH /api/org` accepte et valide `metier`.
-
-Le libellé exact et l'emplacement sont à valider (voir questions). La classification LLM des espaces existants à partir du nom est reportée au jalon 9 : elle demande l'API Claude côté produit, à cadrer à part.
+**Code** (décision de Lucas : aux deux endroits, plus une fenêtre pour les comptes existants) :
+- un menu déroulant facultatif « Votre métier » à la création de l'espace entreprise et dans `app/app/parametres/entreprise/page.tsx`, avec les primitives de la refonte ; « Autre » affiche un champ libre ;
+- une fenêtre (Dialog) à la première connexion qui suit la mise en ligne, pour les espaces existants sans métier, avec « Plus tard » ; elle ne revient pas une fois remplie ou fermée ;
+- `PATCH /api/org` accepte et valide `metier` et `metier_autre`. La classification LLM des espaces existants à partir du nom est reportée au jalon 9 : elle demande l'API Claude côté produit, à cadrer à part.
 
 ### 4. Identifiant d'appareil anonyme, derrière le consentement
 
@@ -120,9 +121,9 @@ Limite connue : une disposition à payer déclarée surestime en général le pr
 3. Fusion. Puis migrations sur la production, dans l'ordre 1 → 5, après création du secret Vault.
 4. Mise à jour de la politique de confidentialité (texte à valider par Lucas, voir ci-dessous).
 
-## Questions à valider
+## Décisions de Lucas (3 décembre 2026)
 
-1. **Deux PR** comme ci-dessus (A : ajouts 1, 2, 6 ; B : ajouts 3, 4, 5), ou une seule ? Recommandation : deux PR, pour collecter les échecs et les réponses sur le prix dès que possible.
-2. **Champ métier** : libellé « Votre métier » dans les réglages de l'espace entreprise, facultatif. Faut-il aussi le proposer à la création de l'espace ?
-3. **Textes visibles** : les deux questions du questionnaire (ajout 6) ci-dessus. **Politique de confidentialité et bandeau** : les textes du site sont repris tels quels, donc je propose un texte et tu le valides avant intégration. Deux ajouts : le traitement analytique (finalité, base légale, durée, sous-traitants) et la mention de l'identifiant d'appareil dans la catégorie « mesure d'audience ».
-4. **Durée de conservation** de l'entrepôt : 25 mois glissants proposés (`docs/rgpd.md`).
+1. **Deux PR** : A (ajouts 1, 2, 6) puis B (ajouts 3, 4, 5).
+2. **Champ métier** : à la création de l'espace et dans les réglages, plus une fenêtre à la première connexion des comptes existants. Liste large, et « Autre » avec un champ libre.
+3. **Textes** : je rédige les questions et la politique de confidentialité, Lucas valide avant fusion. Le brouillon de PR A corrige une contradiction : la politique disait les horaires de livraison chiffrés, or `stop_facts` garde les heures prévues en clair (sans nom ni adresse).
+4. **Conservation** : 25 mois glissants, validé.
