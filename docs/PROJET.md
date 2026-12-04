@@ -206,3 +206,4 @@ Décisions prises par Lucas le 3 décembre 2026.
 | 2026-12-03 | Recentrage sur la problématique « livraisons ratées : réduire et monétiser » ; KPI cœur et KPI de contexte ; jalons réordonnés ; ajout 6 au jalon 2 | Un récit business se défend mieux en entretien qu'un catalogue de KPI |
 | 2026-12-04 | Jalon 3 : plan validé ; familles de coût pour les 23 métiers du produit, fourchettes par famille ; clé `claude-dev` limitée au simulé ; `raw_real` vide jusqu'au jalon 4 ; dbt Core 1.12 | Voir `docs/plan-jalon-3.md` |
 | 2026-12-04 | Jalon 4 : plan validé ; fédération d'identité GitHub → Google Cloud (aucune clé stockée) ; dépendance `psycopg` ; chargement complet chaque nuit avec purge RGPD à l'extraction ; « espaces inconnus » pour les clés orphelines | Voir `docs/plan-jalon-4.md` et `docs/pipeline.md` |
+| 2026-12-04 | Pipeline en production : premier run complet réussi (147 tests, 0 erreur) | Voir `docs/pipeline.md`, « Premier lancement » |

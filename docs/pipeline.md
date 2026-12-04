@@ -75,6 +75,29 @@ GitHub envoie un e-mail. Ouvrir l'onglet **Actions** du dépôt, puis le run en 
 
 Relancer à la main : **Actions → Pipeline quotidien → Run workflow**. La case « Essai » extrait et contrôle sans rien charger.
 
+## Premier lancement (4 décembre 2026)
+
+Run manuel complet, [#47436527129](https://github.com/LPL934/mpt-analytics/actions/runs/47436527129), environ 3 minutes, tout au vert du premier coup : fédération d'identité, extraction, fraîcheur et `dbt build`.
+
+| Table | Lignes chargées |
+| --- | ---: |
+| orgs | 253 |
+| drivers | 653 |
+| routes | 227 |
+| stop_facts | 69 |
+| stop_status_history | 9 |
+| product_events | 13 312 |
+| feedback | 65 |
+| stop_status | 1 152 |
+| deleted_orgs | 0 |
+
+`dbt build --target prod` : 147 réussis, 1 avertissement, 0 erreur. L'avertissement `no_quality_issue` remonte 4 motifs : les 2 du simulé (doublons et orphelins injectés exprès) et 2 du réel, attendus :
+
+- `espace_inconnu` : les clés d'espace orphelines constatées avant le jalon (voir plus haut) ;
+- `statut_arret_inconnu` : 5 changements de statut dont l'arrêt n'a pas de ligne `stop_facts`. Ce sont des tournées publiées avant la mise en service de `stop_facts` (3 décembre 2026) : leur nombre ne devrait plus augmenter.
+
+Aucune ligne retirée par la purge RGPD : aucun espace supprimé, et l'historique remonte à septembre 2026.
+
 ## Limites connues
 
 - GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans activité. Un e-mail prévient avant ; un commit ou un clic sur « Enable workflow » suffit.
