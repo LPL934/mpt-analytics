@@ -1,0 +1,6 @@
+parametre,valeur,bas,haut,unite,statut,hypotheses_version
+cout_horaire_livreur,14.4,12.5,20.0,EUR/h,hypothese,1.1.0
+cout_km,0.636,0.4,0.8,EUR/km,sourcee,1.1.0
+minutes_gestion_echec,5,2,10,min,hypothese,1.1.0
+alerte_reduction_relative_absence,0.3,0.1,0.5,,hypothese,1.1.0
+alerte_cout_par_alerte,0.08,0.0,0.1,EUR,hypothese,1.1.0

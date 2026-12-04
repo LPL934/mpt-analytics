@@ -1,0 +1,28 @@
+# Profil de connexion dbt. Aucun secret ici : l'authentification passe par les identifiants
+# par défaut de Google (gcloud auth application-default login, ou GOOGLE_APPLICATION_CREDENTIALS
+# qui pointe vers la clé d'un compte de service). Lancer dbt avec --profiles-dir . depuis dbt/.
+mpt_analytics:
+  target: dev
+  outputs:
+    # Développement : datasets dev_*, données simulées seulement.
+    dev:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: dev
+      location: europe-west9
+      threads: 4
+      job_execution_timeout_seconds: 300
+      priority: interactive
+      maximum_bytes_billed: 2000000000
+    # Production : datasets sans préfixe, réel et simulé. Utilisée par le pipeline (jalon 4).
+    prod:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      dataset: prod
+      location: europe-west9
+      threads: 4
+      job_execution_timeout_seconds: 600
+      priority: interactive
+      maximum_bytes_billed: 5000000000

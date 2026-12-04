@@ -1,0 +1,12 @@
+famille,panier_moyen_bas,panier_moyen,panier_moyen_haut,taux_perte_produit_bas,taux_perte_produit,taux_perte_produit_haut,taux_reprogrammation_bas,taux_reprogrammation,taux_reprogrammation_haut,statut,hypotheses_version
+boulangerie,15,25,40,0.4,0.6,0.8,0.1,0.3,0.5,hypothese,1.1.0
+fleuriste,35,55,80,0.2,0.4,0.6,0.6,0.8,0.9,hypothese,1.1.0
+pharmacie,20,40,60,0.0,0.0,0.1,0.9,0.95,1.0,hypothese,1.1.0
+sante_domicile,0,0,0,0.0,0.0,0.0,0.8,0.9,1.0,hypothese,1.1.0
+coursier,0,0,0,0.0,0.0,0.0,0.8,0.9,1.0,hypothese,1.1.0
+traiteur,60,120,200,0.3,0.5,0.7,0.2,0.4,0.6,hypothese,1.1.0
+alimentaire_frais,20,35,60,0.3,0.5,0.7,0.3,0.5,0.7,hypothese,1.1.0
+restauration,20,30,50,0.7,0.9,1.0,0.0,0.1,0.2,hypothese,1.1.0
+commerce,30,60,120,0.0,0.0,0.1,0.8,0.9,1.0,hypothese,1.1.0
+service_sans_marchandise,0,0,0,0.0,0.0,0.0,0.8,0.9,1.0,hypothese,1.1.0
+inconnu,0,0,0,0.0,0.0,0.0,0.8,0.9,1.0,hypothese,1.1.0

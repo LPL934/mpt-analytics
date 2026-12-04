@@ -17,3 +17,10 @@ jobs:
       - name: Aucune donnée réelle dans le dépôt
         run: scripts/check_data_files.sh
       - run: pytest -q
+      # Vérifie que le projet dbt se lit sans erreur (références, YAML, Jinja), sans connexion à BigQuery.
+      # Le dbt build complet tourne dans le pipeline quotidien (jalon 4).
+      - name: dbt parse
+        working-directory: dbt
+        env:
+          GCP_PROJECT_ID: ci-sans-connexion
+        run: dbt parse --profiles-dir . --warn-error

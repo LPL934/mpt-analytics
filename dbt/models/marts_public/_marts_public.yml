@@ -1,0 +1,12 @@
+version: 2
+
+# Couche publique : vues sur les marts, données simulées seulement et groupes d'au moins 5 espaces.
+# C'est la seule couche qu'une démo publique (Power BI publié, Streamlit) a le droit de lire.
+
+models:
+  - name: pub_fct_stops
+    description: fct_stops, données simulées uniquement.
+  - name: pub_kpi_failure_cost_monthly
+    description: kpi_failure_cost_monthly, simulé et publiable uniquement.
+  - name: pub_kpi_absence_by_slot
+    description: kpi_absence_by_slot, simulé et publiable uniquement.

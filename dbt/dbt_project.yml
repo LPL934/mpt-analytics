@@ -1,0 +1,58 @@
+name: mpt_analytics
+version: "1.0.0"
+config-version: 2
+profile: mpt_analytics
+
+model-paths: [models]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+analysis-paths: [analyses]
+clean-targets: [target, dbt_packages, logs]
+
+vars:
+  # Seuil de diffusion RGPD : aucun groupe de moins de 5 espaces n'est publié (docs/kpi.md).
+  min_orgs_publishable: 5
+
+models:
+  mpt_analytics:
+    # Les descriptions des fichiers .yml sont recopiées dans BigQuery : Power BI et la console les affichent.
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+    marts_public:
+      +schema: marts_public
+      +materialized: view
+
+seeds:
+  mpt_analytics:
+    +schema: hypotheses
+    hyp_global:
+      +column_types: {parametre: string, valeur: float64, bas: float64, haut: float64, unite: string, statut: string, hypotheses_version: string}
+    hyp_familles:
+      +column_types:
+        famille: string
+        panier_moyen_bas: float64
+        panier_moyen: float64
+        panier_moyen_haut: float64
+        taux_perte_produit_bas: float64
+        taux_perte_produit: float64
+        taux_perte_produit_haut: float64
+        taux_reprogrammation_bas: float64
+        taux_reprogrammation: float64
+        taux_reprogrammation_haut: float64
+        statut: string
+        hypotheses_version: string
+    hyp_metiers:
+      +column_types: {metier: string, famille: string, hypotheses_version: string}
+    cal_evenements:
+      +column_types: {event_date: date, libelle: string, type: string}

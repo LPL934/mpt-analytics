@@ -21,7 +21,7 @@ Trois questions, dans l'ordre :
 - **Arrêt statué** : arrêt d'une tournée publiée avec au moins un statut autre que `pending`. Seuls les arrêts statués entrent dans les taux.
 - **Premier passage** : premier statut non `pending` d'un arrêt (`stop_status_history`, après jalon 2).
 - **Échec** : premier passage `absent` ou `deferred`.
-- **Hypothèses économiques** : lues dans `hypotheses/couts.yaml`, jamais écrites en dur. Tout montant en euros est affiché avec sa fourchette basse et haute.
+- **Hypothèses économiques** : lues dans `hypotheses/couts.yaml`, jamais écrites en dur. Chaque métier du produit est rattaché à une famille de coût ; un espace sans métier relève de la famille `inconnu` (temps et km seulement). Tout montant en euros est affiché avec sa fourchette basse et haute : le scénario bas prend toutes les valeurs qui baissent le coût, le haut toutes celles qui l'augmentent.
 - **Seuil de diffusion** : un groupe de moins de 5 espaces n'est jamais affiché (RGPD).
 
 ## Volet 1 : chiffrer le coût des livraisons ratées

@@ -1,0 +1,52 @@
+version: 2
+
+# Couche intermediate : les règles métier, écrites une seule fois (qu'est-ce qu'un échec, combien il coûte).
+
+models:
+  - name: int_stop_first_pass
+    description: >
+      Premier et dernier statut (hors pending) de chaque arrêt statué. Le premier passage définit
+      l'échec : absent ou deferred (docs/kpi.md, « Premier passage » et « Échec »).
+    columns:
+      - name: stop_key
+        data_tests: [unique, not_null]
+      - name: first_status
+        description: Premier statut non pending.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [delivered, absent, deferred]
+      - name: final_status
+        description: Dernier statut connu.
+      - name: status_changes
+        description: Nombre de statuts non pending saisis.
+
+  - name: int_hypotheses
+    description: >
+      Une ligne par métier : famille de coût et hypothèses (bas, central, haut), plus les paramètres
+      globaux (coût horaire, coût au km, minutes de gestion). Source : hypotheses/couts.yaml via les seeds.
+    columns:
+      - name: metier
+        data_tests: [unique, not_null]
+      - name: famille
+        data_tests: [not_null]
+
+  - name: int_stop_cost
+    description: >
+      Chaque arrêt avec son statut au premier passage et son coût en trois scénarios. Formules de
+      docs/kpi.md : coût d'un passage, coût d'un échec, chiffre d'affaires à risque.
+    columns:
+      - name: stop_key
+        data_tests: [unique, not_null]
+      - name: metier
+        description: Métier de l'espace, non_renseigne s'il est vide.
+      - name: famille
+        description: Famille de coût du métier ; inconnu ne compte que le temps et les km.
+        data_tests: [not_null]
+      - name: minutes_per_stop
+        description: Durée de la tournée / nombre d'arrêts.
+      - name: km_per_stop
+        description: Distance de la tournée / nombre d'arrêts.
+      - name: failure_cost_eur
+        description: Coût de l'échec (scénario central), 0 si l'arrêt n'est pas en échec.

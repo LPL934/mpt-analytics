@@ -1,0 +1,28 @@
+version: 2
+
+# Générés par scripts/build_seeds.py : ne pas modifier à la main (la CI le vérifie).
+
+seeds:
+  - name: hyp_global
+    description: Hypothèses globales du coût d'un échec (coût horaire, coût au km, minutes de gestion, alerte).
+    columns:
+      - name: parametre
+        data_tests: [unique, not_null]
+  - name: hyp_familles
+    description: Hypothèses par famille de coût (panier, perte de produit, reprogrammation), en bas / central / haut.
+    columns:
+      - name: famille
+        data_tests: [unique, not_null]
+  - name: hyp_metiers
+    description: Rattachement de chaque métier du produit à une famille de coût.
+    columns:
+      - name: metier
+        data_tests: [unique, not_null]
+      - name: famille
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('hyp_familles')
+                field: famille
+  - name: cal_evenements
+    description: Jours fériés et fêtes commerciales, 2025-2029 (simulator/calendar_fr.py).

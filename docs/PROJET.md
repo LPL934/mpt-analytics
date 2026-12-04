@@ -195,7 +195,7 @@ Décisions prises par Lucas le 3 décembre 2026.
 ## 6. Points ouverts
 
 - **Hypothèses de coût** : panier moyen, taux de perte produit et effet d'une alerte sont des estimations (`hypotheses/couts.yaml`). Les confronter à 3 à 5 artisans utilisateurs serait le meilleur renfort du business case.
-- **Compte Google Cloud** : à créer pour BigQuery, avec une alerte de budget.
+- **Compte Google Cloud** : à créer pour BigQuery, avec une alerte de budget (pas à pas : `docs/guide-mise-en-route-gcp.md`).
 
 ## Journal des décisions
 
@@ -204,3 +204,4 @@ Décisions prises par Lucas le 3 décembre 2026.
 | 2026-12-03 | Décisions de départ (section 5) | Validation du plan par Lucas |
 | 2026-12-03 | Dépôt passé en public, `mpt-staging` réactivé, rapport RGPD du site corrigé (Irlande) | Points ouverts de la version 1 |
 | 2026-12-03 | Recentrage sur la problématique « livraisons ratées : réduire et monétiser » ; KPI cœur et KPI de contexte ; jalons réordonnés ; ajout 6 au jalon 2 | Un récit business se défend mieux en entretien qu'un catalogue de KPI |
+| 2026-12-04 | Jalon 3 : plan validé ; familles de coût pour les 23 métiers du produit, fourchettes par famille ; clé `claude-dev` limitée au simulé ; `raw_real` vide jusqu'au jalon 4 ; dbt Core 1.12 | Voir `docs/plan-jalon-3.md` |

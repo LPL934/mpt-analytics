@@ -1,6 +1,6 @@
 # Plan du jalon 3 : entrepôt BigQuery et dbt
 
-> Statut : **proposé le 3 décembre 2026, en attente de validation par Lucas.** Branche de travail `claude/project-thread-yqfzx1`, partie de `jalon-0-1` (PR #1 pas encore fusionnée).
+> Statut : **validé par Lucas le 4 décembre 2026** (décisions en fin de document). Branche `claude/project-thread-yqfzx1`, partie de `jalon-0-1` (PR #1 pas encore fusionnée). Mise en route pas à pas : [guide-mise-en-route-gcp.md](guide-mise-en-route-gcp.md). Description de l'entrepôt livré : [entrepot.md](entrepot.md).
 
 ## Objectif
 
@@ -70,7 +70,7 @@ Le script `bq_setup.sh` attribue aussi ces droits.
 Pour que je puisse lancer `dbt build` et corriger les erreurs moi-même :
 
 1. Créer une clé JSON pour `claude-dev` (IAM → Comptes de service → Clés → Ajouter une clé). Sur un compte Gmail sans organisation, c'est autorisé ; si Google le refuse, on fera sans.
-2. L'ajouter dans les réglages de l'environnement cloud du projet ([Project settings](#project-settings/environment), menu Cloud environment, roue dentée) comme variable d'environnement `GCP_SA_KEY_JSON` (contenu complet du fichier JSON), et `GCP_PROJECT_ID`.
+2. L'ajouter dans les réglages de l'environnement cloud du projet ([Project settings](#project-settings/environment), menu Cloud environment, roue dentée) comme variable d'environnement `GCP_SA_KEY_B64` (la clé encodée en base64 sur une ligne, voir le guide), et `GCP_PROJECT_ID`.
 3. Un nouveau fil reprend ces variables : je continuerai dans un fil neuf, ou Lucas lance les commandes que je donne.
 
 Sans cette clé, j'écris et je vérifie tout ce qui ne demande pas BigQuery (`dbt parse`, tests Python), et Lucas lance `dbt build` chez lui (ou dans Cloud Shell) en me renvoyant la sortie.
@@ -105,7 +105,7 @@ scripts/
 
 Les tables suivent `contracts/raw_tables.yaml`, mis à jour avec les écarts du constat 1. `load_simulated.py` génère une année simulée et la charge (remplacement complet, la graine est fixe). Côté réel, je crée les tables **vides** avec le bon schéma : dbt fonctionne dès maintenant, le jalon 4 les remplira.
 
-Les tables brutes sont **partitionnées par jour** (découpées physiquement par date) : les requêtes ne lisent que les jours utiles, et la purge à 25 mois devient une suppression de partitions.
+Les tables brutes ne sont pas partitionnées : `stop_facts` et l'historique n'ont pas de colonne de date propre, et les volumes sont faibles. Le partitionnement (découpage physique par date) est appliqué aux tables de faits `fct_stops` et `fct_routes`, les plus lues.
 
 ### Couche `staging` : nettoyer sans interpréter
 
@@ -233,3 +233,34 @@ Ce que ce jalon permet de raconter, et les traces à garder :
 - **Le récit** : « J'ai construit un entrepôt en couches avec dbt, où chaque règle métier (qu'est-ce qu'un échec, combien il coûte) est écrite une seule fois, testée et documentée, et où une donnée simulée ne peut jamais passer pour réelle. »
 - **Les preuves** : le graphe de lignage dbt (capture dans le README), la liste des tests et ce qu'ils ont attrapé (les anomalies injectées), le schéma en étoile, ce plan et le journal des décisions.
 - **Les questions probables** : pourquoi BigQuery plutôt que Postgres ; pourquoi des vues en staging et des tables en marts ; comment on gère des hypothèses incertaines (fourchettes, seeds versionnées) ; comment on protège les données réelles (HMAC, datasets séparés, compte de service sans accès au réel).
+
+## Décisions de Lucas (4 décembre 2026)
+
+1. **Accès BigQuery** : clé `claude-dev` limitée au simulé et aux datasets de développement. Lucas garde la main pour intervenir lui aussi.
+2. **Réel** : tables `raw_real` créées vides, remplies au jalon 4.
+3. **Familles de coût** : validées, avec en plus une fourchette (bas, central, haut) pour chaque hypothèse par famille (`couts.yaml` version 1.1.0). Question de Lucas : jusqu'où les estimations sont-elles fiables ? Réponse consignée ci-dessous.
+4. **Fourchette** : scénarios « tout bas » / « tout haut » ; Monte-Carlo éventuel au jalon 8.
+
+### Fiabilité des coûts, et comment l'améliorer
+
+Les composantes du coût d'un échec n'ont pas la même solidité :
+
+| Composante | Origine | Fiabilité |
+| --- | --- | --- |
+| Minutes et km par arrêt | mesurés sur chaque tournée | bonne |
+| Coût au km, coût horaire | barème fiscal, SMIC | correcte (sourcée) |
+| Panier moyen, taux de perte, reprogrammation, minutes de gestion | hypothèses | faible |
+
+Exemple (boulangerie, 10 min et 2 km par arrêt, valeurs centrales) : passage perdu 3,70 €, gestion 1,20 €, produit perdu 15 €. Le produit perdu pèse environ 75 % du coût : c'est l'hypothèse à fiabiliser en premier (analyse de sensibilité).
+
+Leviers, du plus simple au plus solide :
+
+1. **Panier déclaré** : les réponses au questionnaire (ajout 6 du jalon 2) remplaceront le panier supposé, par métier, dès qu'il y en aura assez (jalon 8).
+2. **Taux de reprogrammation mesuré** : les arrêts relivrés après un échec sont marqués (`is_redelivery`, `redelivery_reason`). Le taux réel pourra être calculé quand les données réelles couvriront quelques semaines.
+3. **Entretiens de 3 à 5 artisans** : seuls eux connaissent le taux de perte et le temps de gestion réels.
+
+### Écarts au plan, constatés en cours de route
+
+- **dbt Core 1.12 plutôt que dbt v2** : dbt v2 (réécrit en Rust, licence propre) est désormais l'installation par défaut. Le jalon reste sur dbt Core 1.12, open source et maintenu, qui correspond au cours « dbt Fundamentals » ; le projet évite toute fonction dépréciée (`dbt parse --warn-error` en CI) pour pouvoir migrer plus tard.
+- **Nom de la variable de la clé** : `GCP_SA_KEY_B64` au lieu de `GCP_SA_KEY_JSON`. Encodée en base64, la clé tient sur une ligne et ses guillemets ne sont pas abîmés par le champ de saisie.
+- **Pas de partitionnement des tables brutes** (voir « Couche brute »).
