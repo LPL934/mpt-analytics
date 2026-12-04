@@ -97,6 +97,28 @@ dbt docs generate --profiles-dir .               # documentation et graphe de li
 3. Décrire le modèle et ses colonnes dans le `.yml` de la couche, avec au moins `valid_source` et un test d'unicité sur la clé.
 4. `dbt build --select <nom>` puis ouvrir une PR.
 
+## Premier lancement (4 décembre 2026, données simulées)
+
+Période simulée du 1er janvier au 3 décembre 2026, chargée dans `raw_simulated` par `scripts/load_simulated.py` (5 595 tournées, 134 762 arrêts, 65 117 changements de statut, 141 espaces dont 32 actifs dans les KPI). Puis `dbt build --profiles-dir .` sur la cible `dev` : 146 nœuds (4 seeds, 35 modèles, 107 tests) en 78 secondes, 145 réussis, 1 avertissement, aucune erreur.
+
+- L'avertissement attendu est bien levé : `no_quality_issue` trouve 80 statuts en double et 24 statuts d'arrêts inconnus (orphelins), injectés volontairement par le simulateur.
+- `assert_scenario_effects_recovered` passe : l'entrepôt retrouve les quatre effets du scénario.
+- `assert_kpi_totals_match_facts` passe : les KPI se réconcilient avec la table de faits.
+
+Ordres de grandeur obtenus (simulés, donc à ne pas présenter comme des résultats réels) :
+
+| Métier | Taux d'échec | Coût d'un échec (bas · central · haut) |
+| --- | --- | --- |
+| Tous métiers | 10,1 % | 10,10 · 23,75 · 49,69 € |
+| Traiteur | 10,0 % | 23,86 · 68,32 · 152,82 € |
+| Fleuriste | 16,1 % | 12,04 · 29,15 · 59,30 € |
+| Boulangerie | 9,9 % | 9,03 · 19,51 · 39,78 € |
+| Soins à domicile | 4,1 % | 4,73 · 6,73 · 10,75 € |
+| Pharmacie | 10,9 % | 4,09 · 5,95 · 15,69 € |
+| Coursier | 15,2 % | 3,44 · 5,06 · 8,51 € |
+
+Coût total des échecs sur la période : 152 k€ en central. 20 % des cellules (métier × jour × créneau) concentrent 70 % de ce coût. Seule la ligne « tous métiers » passe le seuil de diffusion de 5 espaces par mois ; les lignes par métier restent internes.
+
 ## Choix techniques
 
 - **dbt Core 1.12** (Python, Apache 2.0) plutôt que dbt v2 : c'est la version du cours « dbt Fundamentals », elle reste maintenue, et le projet évite toutes les fonctions dépréciées pour pouvoir passer en v2 sans réécriture.
