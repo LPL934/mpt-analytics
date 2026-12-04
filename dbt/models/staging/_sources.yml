@@ -1,0 +1,30 @@
+version: 2
+
+sources:
+  - name: raw_simulated
+    description: Sorties du simulateur (scripts/load_simulated.py). Colonnes définies par contracts/raw_tables.yaml.
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: raw_simulated
+    tables:
+      - name: orgs
+      - name: drivers
+      - name: routes
+      - name: stop_facts
+      - name: stop_status_history
+      - name: product_events
+      - name: feedback
+
+  - name: raw_real
+    description: >
+      Copie des vues pseudonymisées du schéma analytics du produit (jalon 4). Accès restreint :
+      lue uniquement par la cible prod.
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: raw_real
+    tables:
+      - name: orgs
+      - name: drivers
+      - name: routes
+      - name: stop_facts
+      - name: stop_status_history
+      - name: product_events
+      - name: feedback

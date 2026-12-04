@@ -4,8 +4,19 @@ data/*
 *.csv
 *.parquet
 !data/sample_simulated/**
+# seeds dbt : hypothèses et calendrier, générés par scripts/build_seeds.py (aucune donnée d’usage)
+!dbt/seeds/hyp_*.csv
+!dbt/seeds/cal_*.csv
 *.pbix
 .env
 .env.*
 __pycache__/
 .venv/
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+# clés de comptes de service : jamais dans le dépôt
+*-key.json
+gcp-*.json

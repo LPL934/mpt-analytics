@@ -135,7 +135,7 @@ g = H["global"]
 per_route = routes.assign(min_stop=routes["duration_min"] / routes["stops_count"],
                           km_stop=routes["distance_km"] / routes["stops_count"])[["route_key", "min_stop", "km_stop"]]
 fail = df[df["status"].isin(["absent", "deferred"])].merge(per_route, on="route_key")
-hyp = pd.DataFrame(H["metiers"]).T
+hyp = pd.DataFrame({m: {k: v[1] for k, v in H["familles"][f].items() if k != "statut"} for m, f in H["metiers"].items()}).T
 fail = fail.join(hyp[["panier_moyen", "taux_perte_produit"]].astype(float), on="metier")
 fail["cout"] = (fail["min_stop"] / 60 * g["cout_horaire_livreur"]["valeur"] + fail["km_stop"] * g["cout_km"]["valeur"]
                 + g["minutes_gestion_echec"]["valeur"] / 60 * g["cout_horaire_livreur"]["valeur"]

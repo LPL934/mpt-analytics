@@ -1,0 +1,181 @@
+version: 2
+
+# Couche marts : modèle en étoile (fct_stops au centre) et tables de KPI prêtes pour Power BI.
+# Les noms des KPI suivent docs/kpi.md. Tout montant existe en trois scénarios : _low, central, _high.
+
+models:
+  - name: dim_date
+    description: Calendrier 2025-2029, jours fériés français et fêtes commerciales.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+      - name: weekday_num
+        description: 1 = lundi … 7 = dimanche.
+      - name: is_holiday
+        description: Jour férié national.
+      - name: commercial_event
+        description: Saint-Valentin, Fête des mères.
+
+  - name: dim_slot
+    description: Tranches de 30 minutes de l'heure d'arrivée prévue (48 lignes).
+    columns:
+      - name: slot_id
+        description: 0 = 00:00-00:30 … 47 = 23:30-24:00.
+        data_tests: [unique, not_null]
+      - name: day_part
+        description: Moment de la journée, préfixé pour trier dans l'ordre.
+
+  - name: dim_metier
+    description: Un métier, sa famille de coût et les hypothèses associées.
+    columns:
+      - name: metier
+        data_tests: [unique, not_null]
+
+  - name: dim_org
+    description: Un espace entreprise. Aucun texte libre.
+    data_tests: [valid_source]
+    columns:
+      - name: org_key
+        data_tests: [unique, not_null, key_matches_source]
+      - name: metier
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_metier')
+                field: metier
+              config:
+                severity: warn
+      - name: cohort_week
+        description: Lundi de la semaine de création (cohorte).
+      - name: size_class
+        description: Taille de l'espace en livreurs actifs.
+
+  - name: dim_driver
+    description: Un livreur. Ni nom, ni e-mail, ni téléphone.
+    data_tests: [valid_source]
+    columns:
+      - name: driver_key
+        data_tests: [unique, not_null, key_matches_source]
+
+  - name: fct_stops
+    description: >
+      Table de faits centrale, un arrêt publié par ligne. Partitionnée par mois de route_date,
+      regroupée par source et org_key.
+    data_tests: [valid_source]
+    columns:
+      - name: stop_key
+        data_tests: [unique, not_null, key_matches_source]
+      - name: route_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_routes')
+                field: route_key
+      - name: org_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_org')
+                field: org_key
+      - name: driver_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_driver')
+                field: driver_key
+              config:
+                severity: warn
+      - name: route_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: slot_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_slot')
+                field: slot_id
+      - name: metier
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_metier')
+                field: metier
+              config:
+                severity: warn
+      - name: is_statued
+        description: L'arrêt a au moins un statut autre que pending. Seuls ces arrêts entrent dans les taux.
+      - name: is_failure
+        description: Premier passage absent ou deferred.
+      - name: is_absence
+        description: Premier passage absent.
+      - name: is_recovered
+        description: Échec au premier passage, puis livré.
+      - name: passage_cost_eur
+        description: Coût d'un passage (temps et km), scénario central.
+      - name: failure_cost_eur
+        description: Coût de l'échec, scénario central ; 0 si l'arrêt n'est pas en échec.
+      - name: revenue_at_risk_eur
+        description: Chiffre d'affaires perdu si la commande est annulée, scénario central.
+      - name: hypotheses_version
+        description: Version de hypotheses/couts.yaml utilisée pour le calcul.
+
+  - name: fct_routes
+    description: Une tournée publiée, avec ses échecs et leur coût.
+    data_tests: [valid_source]
+    columns:
+      - name: route_key
+        data_tests: [unique, not_null, key_matches_source]
+      - name: org_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_org')
+                field: org_key
+
+  - name: fct_feedback
+    description: Une réponse au questionnaire, sans texte libre.
+    data_tests: [valid_source]
+    columns:
+      - name: feedback_id
+        data_tests: [unique, not_null, key_matches_source]
+
+  - name: kpi_failure_cost_monthly
+    description: >
+      Coût des livraisons ratées par mois, source et métier ; metier = 'tous' pour le total.
+      KPI : failure_rate, absence_rate, failure_unit_cost_eur, failure_cost_eur,
+      failure_cost_per_org_month_eur, revenue_at_risk_eur, planned_late_failure_share, status_coverage_rate.
+    data_tests:
+      - valid_source
+      - unique:
+          arguments:
+            column_name: "format('%t|%s|%s', month_start, source, metier)"
+    columns:
+      - name: org_count
+        description: Espaces distincts ayant au moins un arrêt publié dans le groupe.
+      - name: is_publishable
+        description: Au moins 5 espaces dans le groupe (règle RGPD).
+
+  - name: kpi_absence_by_slot
+    description: Taux d'absence et coût des échecs par tranche de 30 min × jour de semaine, source et métier.
+    data_tests:
+      - valid_source
+      - unique:
+          arguments:
+            column_name: "format('%s|%s|%d|%d', source, metier, weekday_num, slot_id)"
+
+  - name: kpi_failure_concentration
+    description: Part du coût des échecs portée par les 20 % de créneaux (métier × tranche × jour) les plus coûteux.
+    data_tests: [valid_source]
+    columns:
+      - name: source
+        data_tests: [unique]
+      - name: failure_cost_top20_slots_share
+        description: Entre 0 et 1.
+
+  - name: kpi_status_coverage
+    description: Taux de suivi des statuts par mois, source et métier (vue sur kpi_failure_cost_monthly).

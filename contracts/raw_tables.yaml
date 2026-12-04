@@ -21,7 +21,8 @@ tables:
     grain: un espace entreprise (instantané quotidien)
     columns:
       org_key: string
-      metier: string            # nul tant que le jalon 2 n'est pas livré pour le réel
+      metier: string            # liste du produit (hypotheses/couts.yaml, section metiers) ; nul si non renseigné
+      metier_autre: string      # texte libre quand metier = autre (réel seulement, 80 caractères)
       plan: string
       working_days: string      # "1,2,3,4,5,6"
       created_at: timestamp
@@ -103,6 +104,25 @@ tables:
       panier_moyen_tranche: string  # 0 | <20 | 20-50 | 50-100 | >100 ; nul avant le jalon 2 (ajout 6)
       prix_max_mensuel: int         # palier accepté pour l'offre Pro, en EUR ; nul avant le jalon 2
       created_at: timestamp
+
+# Tables propres au réel, sans équivalent simulé. Elles sont chargées dans raw_real, mais
+# aucun modèle dbt du jalon 3 ne les lit : stop_status sert de contrôle (dernier statut connu),
+# deleted_orgs sert à la purge RGPD (jalon 4).
+real_only:
+  stop_status:
+    grain: dernier statut d'un arrêt
+    columns:
+      stop_key: string
+      route_key: string
+      status: string
+      updated_at: timestamp
+      redelivery_date: date
+
+  deleted_orgs:
+    grain: un espace supprimé
+    columns:
+      org_key: string
+      deleted_at: timestamp
 
 # Tables propres au simulé, jamais présentes pour le réel. Elles servent uniquement à
 # évaluer les analyses et les modèles (vérité terrain) et ne sont jamais utilisées comme variables.

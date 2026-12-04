@@ -7,7 +7,7 @@
 #   hypothese: estimation à valider (questionnaire produit, entretiens d'utilisateurs)
 # Toute analyse qui utilise ces valeurs présente aussi une fourchette (colonnes bas / haut).
 
-version: "1.0.0"
+version: "1.1.0"
 
 global:
   cout_horaire_livreur:
@@ -42,18 +42,55 @@ global:
     statut: hypothese
     note: Appel ou message au client, reprogrammation, saisie.
 
-# Par métier :
+# Familles de coût. Chaque valeur est un triplet [bas, central, haut] :
 #   panier_moyen          valeur moyenne d'une livraison (EUR TTC)
 #   taux_perte_produit    part de la valeur perdue quand la livraison échoue (produit périssable,
 #                         invendable ou offert en geste commercial)
 #   taux_reprogrammation  part des échecs relivrés plus tard (le reste est annulé)
+# Le scénario « bas » du coût prend panier et perte bas, et reprogrammation haute (moins de
+# commandes annulées) ; le scénario « haut » fait l'inverse. Toutes les valeurs sont des hypothèses,
+# à remplacer par le panier déclaré (questionnaire) et par des entretiens d'utilisateurs.
+familles:
+  boulangerie:              {panier_moyen: [15, 25, 40],   taux_perte_produit: [0.4, 0.6, 0.8], taux_reprogrammation: [0.1, 0.3, 0.5],   statut: hypothese}
+  fleuriste:                {panier_moyen: [35, 55, 80],   taux_perte_produit: [0.2, 0.4, 0.6], taux_reprogrammation: [0.6, 0.8, 0.9],   statut: hypothese}
+  pharmacie:                {panier_moyen: [20, 40, 60],   taux_perte_produit: [0.0, 0.0, 0.1], taux_reprogrammation: [0.9, 0.95, 1.0],  statut: hypothese}
+  sante_domicile:           {panier_moyen: [0, 0, 0],      taux_perte_produit: [0.0, 0.0, 0.0], taux_reprogrammation: [0.8, 0.9, 1.0],   statut: hypothese}
+  coursier:                 {panier_moyen: [0, 0, 0],      taux_perte_produit: [0.0, 0.0, 0.0], taux_reprogrammation: [0.8, 0.9, 1.0],   statut: hypothese}
+  traiteur:                 {panier_moyen: [60, 120, 200], taux_perte_produit: [0.3, 0.5, 0.7], taux_reprogrammation: [0.2, 0.4, 0.6],   statut: hypothese}
+  alimentaire_frais:        {panier_moyen: [20, 35, 60],   taux_perte_produit: [0.3, 0.5, 0.7], taux_reprogrammation: [0.3, 0.5, 0.7],   statut: hypothese}
+  restauration:             {panier_moyen: [20, 30, 50],   taux_perte_produit: [0.7, 0.9, 1.0], taux_reprogrammation: [0.0, 0.1, 0.2],   statut: hypothese}
+  commerce:                 {panier_moyen: [30, 60, 120],  taux_perte_produit: [0.0, 0.0, 0.1], taux_reprogrammation: [0.8, 0.9, 1.0],   statut: hypothese}
+  service_sans_marchandise: {panier_moyen: [0, 0, 0],      taux_perte_produit: [0.0, 0.0, 0.0], taux_reprogrammation: [0.8, 0.9, 1.0],   statut: hypothese}
+  inconnu:                  {panier_moyen: [0, 0, 0],      taux_perte_produit: [0.0, 0.0, 0.0], taux_reprogrammation: [0.8, 0.9, 1.0],   statut: hypothese}
+
+# Rattachement de chaque métier proposé par le produit (contrainte organizations_metier_check,
+# vérifiée le 3 décembre 2026) à une famille de coût. « non_renseigne » : espace sans métier.
+# La famille « inconnu » ne compte que le temps et les km : c'est une borne basse prudente.
 metiers:
-  boulangerie:    {panier_moyen: 25,  taux_perte_produit: 0.6, taux_reprogrammation: 0.3, statut: hypothese}
-  fleuriste:      {panier_moyen: 55,  taux_perte_produit: 0.4, taux_reprogrammation: 0.8, statut: hypothese}
-  pharmacie:      {panier_moyen: 40,  taux_perte_produit: 0.0, taux_reprogrammation: 0.95, statut: hypothese}
-  sante_domicile: {panier_moyen: 0,   taux_perte_produit: 0.0, taux_reprogrammation: 0.9, statut: hypothese}
-  coursier:       {panier_moyen: 0,   taux_perte_produit: 0.0, taux_reprogrammation: 0.9, statut: hypothese}
-  traiteur:       {panier_moyen: 120, taux_perte_produit: 0.5, taux_reprogrammation: 0.4, statut: hypothese}
+  boulangerie: boulangerie
+  fleuriste: fleuriste
+  pharmacie: pharmacie
+  sante_domicile: sante_domicile
+  coursier: coursier
+  traiteur: traiteur
+  epicerie: alimentaire_frais
+  primeur: alimentaire_frais
+  boucherie: alimentaire_frais
+  fromagerie: alimentaire_frais
+  restauration: restauration
+  caviste: commerce
+  commerce_detail: commerce
+  vente_en_ligne: commerce
+  grossiste: commerce
+  aide_domicile: service_sans_marchandise
+  pressing: service_sans_marchandise
+  batiment: service_sans_marchandise
+  entretien: service_sans_marchandise
+  maintenance: service_sans_marchandise
+  association: service_sans_marchandise
+  collectivite: service_sans_marchandise
+  autre: inconnu
+  non_renseigne: inconnu
 
 # Effet d'une alerte avant tournée (rappel au client, ajustement du créneau) sur le risque d'absence.
 # À mesurer par un test A/B au jalon 7 ; d'ici là, seulement une hypothèse pour le business case.

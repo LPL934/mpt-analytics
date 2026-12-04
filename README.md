@@ -24,6 +24,11 @@ pytest -q
 # une année simulée, hors du dépôt (data/local/ est ignoré par git)
 python -m simulator --start 2026-01-01 --end 2026-12-02 --out data/local --format parquet
 python analyses/01_exploration_simulee.py data/local
+
+# entrepôt BigQuery (voir docs/guide-mise-en-route-gcp.md pour créer le projet)
+export GCP_PROJECT_ID=...
+python scripts/load_simulated.py --project $GCP_PROJECT_ID --start 2026-01-01
+cd dbt && dbt build --profiles-dir .
 ```
 
 ## Organisation
@@ -31,6 +36,8 @@ python analyses/01_exploration_simulee.py data/local
 | Dossier | Contenu |
 | --- | --- |
 | `docs/` | [document de référence](docs/PROJET.md), [dictionnaire des KPI](docs/kpi.md), [plan du jalon 2](docs/plan-jalon-2.md), [inventaire des données](docs/inventaire-donnees.md), [fiche RGPD](docs/rgpd.md), [exploration du simulé](docs/exploration-simulee.md) |
+| `dbt/` | entrepôt BigQuery : staging, intermediate, marts (modèle en étoile), tests et documentation ([description](docs/entrepot.md)) |
+| `scripts/` | création des datasets BigQuery, chargement du simulé, génération des seeds et du SQL des tables brutes |
 | `hypotheses/` | hypothèses économiques du coût d'un échec, sourcées ou à valider, avec fourchettes |
 | `contracts/` | contrat des tables brutes, commun à l'extraction réelle et au simulateur |
 | `simulator/` | générateur de données simulées et son scénario (`scenario.yaml` = effets injectés, vérité terrain) |
@@ -44,8 +51,8 @@ python analyses/01_exploration_simulee.py data/local
 | --- | --- |
 | 0. Cadrage | fait |
 | 1. Simulateur + exploration | fait |
-| 2. Collecte dans le produit | plan en validation |
-| 3. Entrepôt BigQuery + dbt, coût d'un échec | à venir |
+| 2. Collecte dans le produit | fait (en production depuis le 3 décembre 2026) |
+| 3. Entrepôt BigQuery + dbt, coût d'un échec | en cours ([plan](docs/plan-jalon-3.md), [mise en route GCP](docs/guide-mise-en-route-gcp.md)) |
 | 4. Pipeline quotidien | à venir |
 | 5. Dashboard Power BI | à venir |
 | 6. Modèle de risque d'absence | à venir |

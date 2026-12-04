@@ -50,3 +50,21 @@ def seasonality_factor(metier: str, d: date, rules: list[dict]) -> float:
         elif rule == "december" and d.month == 12:
             factor *= r["factor"]
     return factor
+
+
+def jours_feries(year: int) -> dict[date, str]:
+    """Jours fériés nationaux en France métropolitaine."""
+    p = easter(year)
+    return {
+        date(year, 1, 1): "Jour de l'an",
+        p + timedelta(days=1): "Lundi de Pâques",
+        date(year, 5, 1): "Fête du Travail",
+        date(year, 5, 8): "Victoire 1945",
+        p + timedelta(days=39): "Ascension",
+        p + timedelta(days=50): "Lundi de Pentecôte",
+        date(year, 7, 14): "Fête nationale",
+        date(year, 8, 15): "Assomption",
+        date(year, 11, 1): "Toussaint",
+        date(year, 11, 11): "Armistice 1918",
+        date(year, 12, 25): "Noël",
+    }

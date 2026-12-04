@@ -1,0 +1,186 @@
+version: 2
+
+# Couche staging : une vue par table brute, réel ∪ simulé, types corrigés, doublons et orphelins écartés.
+# Aucune règle métier ici (pas d'« échec », pas de coût) : c'est le rôle de la couche intermediate.
+
+models:
+  - name: stg_orgs
+    description: Un espace entreprise (dernière version connue).
+    data_tests: [valid_source]
+    columns:
+      - name: org_key
+        description: Identifiant pseudonymisé (HMAC) pour le réel, préfixé sim_ pour le simulé.
+        data_tests: [unique, not_null, key_matches_source]
+      - name: metier
+        description: Métier déclaré par l'espace ; nul si non renseigné.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('hyp_metiers')
+                field: metier
+              config:
+                severity: warn
+      - name: metier_autre
+        description: Texte libre quand metier = autre (réel seulement). Ne descend pas dans les marts.
+      - name: plan
+        description: Offre de l'espace (identifiant de code, par exemple free).
+      - name: working_days
+        description: Jours travaillés, 1 = lundi … 7 = dimanche, séparés par des virgules.
+      - name: created_at
+        description: Création de l'espace (UTC).
+      - name: created_date
+        description: Jour de création, heure de Paris.
+      - name: deleted_at
+        description: Suppression de l'espace, nul s'il existe toujours.
+      - name: source
+        description: real ou simulated.
+      - name: loaded_at
+        description: Horodatage du chargement dans BigQuery.
+      - name: scenario_version
+        description: Version de simulator/scenario.yaml, nulle pour le réel.
+
+  - name: stg_drivers
+    description: Un livreur (dernière version connue).
+    data_tests: [valid_source]
+    columns:
+      - name: driver_key
+        data_tests: [unique, not_null, key_matches_source]
+      - name: org_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orgs')
+                field: org_key
+      - name: vehicle_type
+        description: Type de véhicule (bike, scooter, car, van…).
+      - name: work_start_min
+        description: Début de journée du livreur, en minutes depuis minuit.
+      - name: work_end_min
+        description: Fin de journée du livreur, en minutes depuis minuit.
+
+  - name: stg_routes
+    description: Une tournée publiée (un livreur, un jour). Dernière publication seulement.
+    data_tests: [valid_source]
+    columns:
+      - name: route_key
+        data_tests: [unique, not_null, key_matches_source]
+      - name: org_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orgs')
+                field: org_key
+      - name: route_date
+        description: Jour de la tournée (heure de Paris).
+        data_tests: [not_null]
+      - name: stops_count
+        description: Nombre d'arrêts de la tournée.
+      - name: distance_km
+        description: Distance totale prévue, en km.
+      - name: duration_min
+        description: Durée totale prévue, en minutes (trajets et service).
+
+  - name: stg_stop_facts
+    description: >
+      Un arrêt d'une tournée publiée, avec son heure prévue et son créneau en minutes depuis minuit.
+      Les arrêts d'une tournée inconnue sont écartés (voir stg_quality_issues).
+    data_tests: [valid_source]
+    columns:
+      - name: stop_key
+        data_tests: [unique, not_null, key_matches_source]
+      - name: route_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_routes')
+                field: route_key
+      - name: stop_rank
+        description: Position dans la tournée, 1 = premier arrêt.
+      - name: planned_arrival_min
+        description: Arrivée prévue, en minutes depuis minuit (peut dépasser 1440 après minuit).
+      - name: tw_start_min
+        description: Début du créneau client, nul sans créneau.
+      - name: tw_end_min
+        description: Fin du créneau client, nul sans créneau.
+      - name: has_time_window
+        description: Vrai si l'arrêt a un créneau.
+      - name: is_planned_late
+        description: Vrai si l'arrivée prévue dépasse la fin du créneau (le retard est dans le planning lui-même).
+      - name: is_redelivery
+        description: Vrai si l'arrêt est une nouvelle tentative après un échec.
+      - name: redelivery_reason
+        description: Motif de la re-livraison, absent ou deferred.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [absent, deferred]
+
+  - name: stg_stop_status_history
+    description: >
+      Un changement de statut saisi par le livreur. Doublons exacts ramenés à une ligne,
+      statuts d'un arrêt inconnu écartés (voir stg_quality_issues).
+    data_tests:
+      - valid_source
+      - unique:
+          arguments:
+            column_name: "format('%s|%s|%t', stop_key, status, changed_at)"
+    columns:
+      - name: stop_key
+        data_tests: [not_null, key_matches_source]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pending, delivered, absent, deferred]
+      - name: changed_at
+        description: Horodatage du changement (UTC).
+        data_tests: [not_null]
+
+  - name: stg_feedback
+    description: Une réponse au questionnaire. Les textes libres restent dans cette couche.
+    data_tests: [valid_source]
+    columns:
+      - name: feedback_id
+        data_tests: [unique, not_null, key_matches_source]
+      - name: rating_global
+        description: Note globale de 1 à 5.
+      - name: panier_moyen_tranche
+        description: Valeur moyenne déclarée d'une livraison, en tranches.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["0", "<20", "20-50", "50-100", ">100"]
+      - name: prix_max_mensuel
+        description: Prix mensuel maximal déclaré pour une offre d'alertes, en euros.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 5, 10, 15, 20, 30, 50]
+                quote: false
+
+  - name: stg_product_events
+    description: Un événement produit. props est converti en JSON.
+    data_tests: [valid_source]
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null, key_matches_source]
+      - name: event
+        data_tests: [not_null]
+
+  - name: stg_quality_issues
+    description: >
+      Lignes brutes écartées par la couche staging, par source et par motif. Le simulateur injecte
+      volontairement des doublons et des orphelins : ce modèle doit les retrouver.
+    columns:
+      - name: issue
+        description: statut_en_double, statut_arret_inconnu ou arret_tournee_inconnue.
+      - name: row_count
+        description: Nombre de lignes brutes concernées.
+    data_tests:
+      - no_quality_issue:
+          config:
+            severity: warn
