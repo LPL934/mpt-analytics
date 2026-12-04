@@ -29,6 +29,7 @@ select
   r.last_route_date,
   coalesce(r.routes_count, 0) as routes_count,
   o.deleted_at is not null as is_deleted,
+  o.is_unknown_org,
   o.source,
   o.scenario_version
 from {{ ref('stg_orgs') }} as o

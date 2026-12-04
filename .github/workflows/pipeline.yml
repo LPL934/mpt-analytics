@@ -1,0 +1,65 @@
+name: Pipeline quotidien
+
+# Chaque nuit : copie des vues pseudonymisées du produit dans raw_real, puis dbt build en production.
+# Documentation : docs/pipeline.md.
+#
+# Le dépôt est public, donc ce journal aussi : aucune étape n'affiche de donnée, seulement des
+# comptages et le résultat des tests.
+
+on:
+  schedule:
+    - cron: "0 4 * * *"   # 4 h UTC : 5 h à Paris en hiver, 6 h en été
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Essai : extraire et contrôler, sans charger ni lancer dbt"
+        type: boolean
+        default: false
+
+# Deux exécutions ne se chevauchent jamais (la seconde attend la fin de la première).
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # L'environnement « production » porte les secrets, et n'est accessible qu'à la branche main.
+    environment: production
+    permissions:
+      contents: read
+      id-token: write   # demander à GitHub le jeton OIDC que Google échange contre un accès temporaire
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Connexion à Google Cloud (fédération d'identité, sans clé)
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Extraction du réel vers raw_real
+        env:
+          SUPABASE_ANALYTICS_DSN: ${{ secrets.SUPABASE_ANALYTICS_DSN }}
+        run: python scripts/extract_real.py ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Fraîcheur de raw_real
+        if: ${{ !inputs.dry_run }}
+        working-directory: dbt
+        run: dbt source freshness --profiles-dir . --target prod --select source:raw_real
+
+      - name: dbt build (production)
+        if: ${{ !inputs.dry_run }}
+        working-directory: dbt
+        run: dbt build --profiles-dir . --target prod

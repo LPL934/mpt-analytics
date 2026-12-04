@@ -16,10 +16,17 @@ sources:
 
   - name: raw_real
     description: >
-      Copie des vues pseudonymisées du schéma analytics du produit (jalon 4). Accès restreint :
-      lue uniquement par la cible prod.
+      Copie des vues pseudonymisées du schéma analytics du produit, remplacée chaque nuit par
+      scripts/extract_real.py (jalon 4). Accès restreint : lue uniquement par la cible prod.
     database: "{{ env_var('GCP_PROJECT_ID') }}"
-    schema: raw_real
+    # Variable réservée aux essais : faire lire à dbt une copie de test au lieu du vrai raw_real.
+    schema: "{{ var('raw_real_schema', 'raw_real') }}"
+    # dbt source freshness : l'extraction de la nuit a-t-elle bien eu lieu ?
+    config:
+      loaded_at_field: loaded_at
+      freshness:
+        warn_after: {count: 26, period: hour}
+        error_after: {count: 50, period: hour}
     tables:
       - name: orgs
       - name: drivers

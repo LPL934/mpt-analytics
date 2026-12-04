@@ -49,6 +49,11 @@ models:
         description: Lundi de la semaine de création (cohorte).
       - name: size_class
         description: Taille de l'espace en livreurs actifs.
+      - name: is_unknown_org
+        description: >
+          Espace connu seulement par ses livreurs, tournées, événements ou retours (absent de la table
+          des espaces du produit). Métier « non_renseigne », sans date de création.
+        data_tests: [not_null]
 
   - name: dim_driver
     description: Un livreur. Ni nom, ni e-mail, ni téléphone.
