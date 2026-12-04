@@ -45,7 +45,8 @@ grant() { q "GRANT \`$2\` ON SCHEMA \`$PROJECT.$3\` TO 'serviceAccount:$1@$PROJE
 for ds in raw_simulated hypotheses staging marts marts_public dev_hypotheses dev_staging dev_marts dev_marts_public; do
   grant dbt-runner roles/bigquery.dataEditor "$ds"
 done
-grant dbt-runner roles/bigquery.dataViewer raw_real
+# Écriture : le pipeline quotidien (jalon 4) remplace raw_real chaque nuit.
+grant dbt-runner roles/bigquery.dataEditor raw_real
 # claude-dev : simulé et développement seulement, aucun droit sur raw_real ni sur la production.
 for ds in raw_simulated dev_hypotheses dev_staging dev_marts dev_marts_public; do
   grant claude-dev roles/bigquery.dataEditor "$ds"

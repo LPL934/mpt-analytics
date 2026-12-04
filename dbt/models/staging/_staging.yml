@@ -5,7 +5,9 @@ version: 2
 
 models:
   - name: stg_orgs
-    description: Un espace entreprise (dernière version connue).
+    description: >
+      Un espace entreprise (dernière version connue). Les clés citées ailleurs mais absentes de la
+      table des espaces y figurent comme « espaces inconnus » (is_unknown_org), sans attribut.
     data_tests: [valid_source]
     columns:
       - name: org_key
@@ -32,6 +34,9 @@ models:
         description: Jour de création, heure de Paris.
       - name: deleted_at
         description: Suppression de l'espace, nul s'il existe toujours.
+      - name: is_unknown_org
+        description: Vrai si l'espace n'est connu que par une autre table (livreur, tournée, événement, retour).
+        data_tests: [not_null]
       - name: source
         description: real ou simulated.
       - name: loaded_at
@@ -177,7 +182,7 @@ models:
       volontairement des doublons et des orphelins : ce modèle doit les retrouver.
     columns:
       - name: issue
-        description: statut_en_double, statut_arret_inconnu ou arret_tournee_inconnue.
+        description: statut_en_double, statut_arret_inconnu, arret_tournee_inconnue ou espace_inconnu.
       - name: row_count
         description: Nombre de lignes brutes concernées.
     data_tests:

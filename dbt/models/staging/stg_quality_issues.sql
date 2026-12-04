@@ -28,6 +28,12 @@ stop_orphans as (
   left join {{ ref('stg_routes') }} as r using (route_key)
   where r.route_key is null
   group by s.source
+),
+
+unknown_orgs as (
+  select source, 'espace_inconnu' as issue, countif(is_unknown_org) as row_count
+  from {{ ref('stg_orgs') }}
+  group by source
 )
 
 select source, issue, row_count from status_duplicates
@@ -35,3 +41,5 @@ union all
 select source, issue, row_count from status_orphans
 union all
 select source, issue, row_count from stop_orphans
+union all
+select source, issue, row_count from unknown_orgs

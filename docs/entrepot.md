@@ -7,7 +7,7 @@
 ```
 contracts/raw_tables.yaml ──► tables brutes vides (scripts/raw_ddl.py)
 simulator/ ─────────────────► raw_simulated   (scripts/load_simulated.py)
-produit, schéma analytics ──► raw_real        (pipeline, jalon 4)
+produit, schéma analytics ──► raw_real        (scripts/extract_real.py, chaque nuit : docs/pipeline.md)
 hypotheses/couts.yaml ──────► seeds hyp_*     (scripts/build_seeds.py)
 
             raw_simulated  ∪  raw_real (prod seulement)
@@ -124,4 +124,5 @@ Coût total des échecs sur la période : 152 k€ en central. 20 % des cellules
 - **dbt Core 1.12** (Python, Apache 2.0) plutôt que dbt v2 : c'est la version du cours « dbt Fundamentals », elle reste maintenue, et le projet évite toutes les fonctions dépréciées pour pouvoir passer en v2 sans réécriture.
 - **Pas de paquet externe** (`dbt_utils`…) : les trois tests génériques nécessaires sont écrits à la main dans `tests/generic/`.
 - **Partitionnement** : `fct_stops` et `fct_routes` sont découpées par mois de `route_date` et regroupées par `source` et `org_key`. Une requête filtrée sur une période ne lit que les mois utiles, ce qui réduit le coût.
-- **Tables réelles seules** (`stop_status`, `deleted_orgs`) : chargées dans `raw_real` mais pas encore modélisées. `deleted_orgs` servira à la purge RGPD (jalon 4).
+- **Tables réelles seules** (`stop_status`, `deleted_orgs`) : chargées dans `raw_real` mais pas modélisées. `deleted_orgs` sert à la purge RGPD, appliquée par l'extraction avant le chargement ([pipeline.md](pipeline.md)).
+- **Espaces inconnus** : une clé d'espace citée par un livreur, une tournée, un événement ou un retour mais absente de `orgs` devient une ligne « espace inconnu » dans `stg_orgs` (`is_unknown_org`), comptée dans `stg_quality_issues`.
