@@ -1,0 +1,72 @@
+# Hypothèses économiques du coût d'une livraison ratée.
+#
+# Ce fichier n'est PAS une donnée mesurée : ce sont des hypothèses de travail, appliquées de la même
+# façon aux données réelles et simulées (elles deviendront une « seed » dbt au jalon 3).
+# Chaque valeur a un statut :
+#   sourcee  : chiffre public, source et date indiquées
+#   hypothese: estimation à valider (questionnaire produit, entretiens d'utilisateurs)
+# Toute analyse qui utilise ces valeurs présente aussi une fourchette (colonnes bas / haut).
+
+version: "1.0.0"
+
+global:
+  cout_horaire_livreur:
+    valeur: 14.4
+    bas: 12.5
+    haut: 20.0
+    unite: EUR/h
+    statut: hypothese
+    note: >
+      SMIC horaire brut de 12,51 € au 1er décembre 2026 (source ci-dessous) multiplié par 1,15 pour
+      approcher le coût employeur au niveau du SMIC après réduction générale des cotisations.
+      Le coefficient 1,15 est une hypothèse à faire vérifier. Haut : livreur au-dessus du SMIC
+      ou artisan qui livre lui-même.
+    source: https://www.service-public.gouv.fr/entreprendre/actualites/A17008
+    date_source: "2026-11-26"
+  cout_km:
+    valeur: 0.636
+    bas: 0.40
+    haut: 0.80
+    unite: EUR/km
+    statut: sourcee
+    note: >
+      Barème kilométrique fiscal 2026, véhicule de 5 CV, jusqu'à 5 000 km (d × 0,636). Il couvre
+      carburant, entretien, assurance et dépréciation : approximation du coût complet d'un véhicule léger.
+    source: https://www.service-public.gouv.fr/particuliers/actualites/A14686?lang=fr
+    date_source: "2026-04-09"
+  minutes_gestion_echec:
+    valeur: 5
+    bas: 2
+    haut: 10
+    unite: min
+    statut: hypothese
+    note: Appel ou message au client, reprogrammation, saisie.
+
+# Par métier :
+#   panier_moyen          valeur moyenne d'une livraison (EUR TTC)
+#   taux_perte_produit    part de la valeur perdue quand la livraison échoue (produit périssable,
+#                         invendable ou offert en geste commercial)
+#   taux_reprogrammation  part des échecs relivrés plus tard (le reste est annulé)
+metiers:
+  boulangerie:    {panier_moyen: 25,  taux_perte_produit: 0.6, taux_reprogrammation: 0.3, statut: hypothese}
+  fleuriste:      {panier_moyen: 55,  taux_perte_produit: 0.4, taux_reprogrammation: 0.8, statut: hypothese}
+  pharmacie:      {panier_moyen: 40,  taux_perte_produit: 0.0, taux_reprogrammation: 0.95, statut: hypothese}
+  sante_domicile: {panier_moyen: 0,   taux_perte_produit: 0.0, taux_reprogrammation: 0.9, statut: hypothese}
+  coursier:       {panier_moyen: 0,   taux_perte_produit: 0.0, taux_reprogrammation: 0.9, statut: hypothese}
+  traiteur:       {panier_moyen: 120, taux_perte_produit: 0.5, taux_reprogrammation: 0.4, statut: hypothese}
+
+# Effet d'une alerte avant tournée (rappel au client, ajustement du créneau) sur le risque d'absence.
+# À mesurer par un test A/B au jalon 7 ; d'ici là, seulement une hypothèse pour le business case.
+alerte:
+  reduction_relative_absence:
+    valeur: 0.30
+    bas: 0.10
+    haut: 0.50
+    statut: hypothese
+  cout_par_alerte:
+    valeur: 0.08
+    bas: 0.0
+    haut: 0.10
+    unite: EUR
+    statut: hypothese
+    note: Coût d'un SMS ; nul par e-mail ou notification.

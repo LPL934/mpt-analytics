@@ -1,0 +1,8 @@
+feedback_id,org_key,metier,outil_precedent,frequence,rating_global,rating_optim,rating_ui,rating_geocoding,comment_optim,comment_ui,manque,panier_moyen_tranche,prix_max_mensuel,created_at,source,loaded_at,scenario_version
+sim_fb_20261124_0011,sim_org_0011,traiteur,google_maps,ponctuel,5,3,3,4,,,,,,2026-11-23 17:09:59.550435+00:00,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261125_0040,sim_org_0040,coursier,excel,hebdomadaire,4,5,5,4,,,Une notification au client quand le livreur arrive.,,,2026-11-24 15:48:36.580203+00:00,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261125_0128,sim_org_0128,boulangerie,excel,quotidien,4,4,5,4,Un livreur se retrouve avec beaucoup plus d'arrêts que les autres.,"Sur téléphone c'est clair, mon livreur s'en sert sans formation.",Que le livreur puisse ajouter une photo de la livraison.,,,2026-11-24 17:32:49.689060+00:00,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261127_0033,sim_org_0033,fleuriste,excel,hebdomadaire,5,4,4,5,,"Très simple à prendre en main, pas besoin de compte pour essayer.",Des clients réguliers à reprogrammer automatiquement.,20-50,15.0,2026-11-26 16:08:57.718814+00:00,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261127_0096,sim_org_0096,boulangerie,google_maps,quotidien,4,3,4,4,,,,,,2026-11-26 17:23:39.482159+00:00,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261128_0033,sim_org_0033,fleuriste,google_maps,ponctuel,4,4,5,4,,,,,,2026-11-27 17:08:04.986521+00:00,simulated,2026-11-30 03:00:00+00:00,1.1.0
+sim_fb_20261128_0067,sim_org_0067,boulangerie,excel,quotidien,4,5,5,5,,,,20-50,10.0,2026-11-27 20:05:18.736709+00:00,simulated,2026-11-30 03:00:00+00:00,1.1.0
