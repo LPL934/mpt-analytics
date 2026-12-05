@@ -40,7 +40,9 @@ Power BI crée `mpt-demo.pbip`, un dossier `mpt-demo.SemanticModel` (le modèle 
    | Nom | Type | Valeurs suggérées | Valeur actuelle |
    | --- | --- | --- | --- |
    | `ProjetGCP` | Texte | N'importe quelle valeur | l'identifiant de ton projet Google Cloud (le même que `GCP_PROJECT_ID`) |
-   | `Dataset` | Texte | Liste de valeurs : `marts_public`, `marts` | `marts_public` |
+   | `Dataset` | Texte | Liste de valeurs : `marts_public`, `marts`, `dev_marts_public` | `marts_public` |
+
+   Les tables de la page 4 (`kpi_product_weekly`, `kpi_retention_cohort`) n'arrivent dans `marts_public` qu'après la fusion de la PR du jalon 5 et le passage suivant du pipeline (la nuit, ou **Actions → Pipeline quotidien → Run workflow**). Pour commencer avant, mets `Dataset` = `dev_marts_public` : c'est la même chose, construite sur le simulé par la cible de développement. Remets `marts_public` avant d'enregistrer la démo dans le dépôt (étape 8).
 
 3. **Nouvelle source → Requête vide**, puis **Éditeur avancé**. Coller la fonction `LireTable` de [`powerbi/requetes.pq`](../powerbi/requetes.pq) (section 2), valider, renommer la requête `LireTable`.
 4. La première exécution demande une connexion : **Modifier les informations d'identification → Compte d'organisation → Se connecter**, avec **ton compte Google** (celui qui est propriétaire du projet Google Cloud). La région `europe-west9` est trouvée seule.
