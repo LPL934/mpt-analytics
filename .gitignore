@@ -8,6 +8,10 @@ data/*
 !dbt/seeds/hyp_*.csv
 !dbt/seeds/cal_*.csv
 *.pbix
+# Power BI : seul le projet de démo (PBIP, simulé) est versionné, jamais le cache de données
+*.abf
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
 .env
 .env.*
 __pycache__/

@@ -1,6 +1,6 @@
 # Jalon 5 : le dashboard Power BI
 
-> Plan à valider par Lucas (5 décembre 2026). Contexte : [PROJET.md](PROJET.md), [kpi.md](kpi.md), [entrepot.md](entrepot.md), [pipeline.md](pipeline.md).
+> Plan validé par Lucas le 5 décembre 2026 (page 3 réservée, visuels montés par Lucas, 3 modèles dbt ; publication : PBIP et captures, lien web avec l'adresse du domaine à trancher en fin de jalon). Réalisation : [dashboard.md](dashboard.md) ; manipulations : [guide-power-bi.md](guide-power-bi.md). Contexte : [PROJET.md](PROJET.md), [kpi.md](kpi.md), [entrepot.md](entrepot.md), [pipeline.md](pipeline.md).
 
 ## En une phrase
 

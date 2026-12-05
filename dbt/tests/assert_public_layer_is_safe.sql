@@ -10,3 +10,11 @@ where source != 'simulated' or org_count < {{ var('min_orgs_publishable') }}
 union all
 select 'kpi_absence_by_slot', source, org_count from {{ ref('pub_kpi_absence_by_slot') }}
 where source != 'simulated' or org_count < {{ var('min_orgs_publishable') }}
+union all
+select 'fct_product_events', source, null from {{ ref('pub_fct_product_events') }} where source != 'simulated'
+union all
+select 'kpi_product_weekly', source, orgs_publishing from {{ ref('pub_kpi_product_weekly') }}
+where source != 'simulated' or orgs_publishing < {{ var('min_orgs_publishable') }}
+union all
+select 'kpi_retention_cohort', source, cohort_size from {{ ref('pub_kpi_retention_cohort') }}
+where source != 'simulated' or cohort_size < {{ var('min_orgs_publishable') }}

@@ -1,0 +1,255 @@
+// Mesures DAX du dashboard « Coût des livraisons ratées ».
+// Les noms suivent docs/kpi.md (colonne « Nom technique ») : un même KPI porte le même nom de dbt à Power BI.
+// Règles appliquées partout :
+//   - un taux est un rapport de sommes, jamais une moyenne de taux ;
+//   - un montant suit le segment Scénario (bas, central, haut) ;
+//   - un groupe de moins de 5 espaces n'affiche rien (règle RGPD, kpi.md).
+// Où coller : Modélisation → Nouvelle table (section 1), puis Nouvelle mesure dans la table _Mesures (sections 2 à 5).
+// Guide pas à pas : docs/guide-power-bi.md.
+
+
+// ═══ 1. Tables calculées ═════════════════════════════════════════════════════════════════════════
+
+// Source des données. Reliée à la colonne source de chaque table de faits et de KPI (pas aux dimensions,
+// pour éviter deux chemins de filtre vers la même table).
+dim_source =
+DATATABLE (
+    "source", STRING,
+    "Source", STRING,
+    {
+        { "simulated", "Simulé" },
+        { "real", "Réel" }
+    }
+)
+
+// Scénario d'hypothèses. Sans relation : les mesures lisent la valeur choisie avec SELECTEDVALUE.
+Scenario =
+DATATABLE (
+    "Scénario", STRING,
+    "ordre", INTEGER,
+    {
+        { "Bas", 1 },
+        { "Central", 2 },
+        { "Haut", 3 }
+    }
+)
+
+// Table vide qui range les mesures (Accueil → Entrer des données → table « _Mesures » sans ligne utile).
+
+
+// ═══ 2. Briques de base ══════════════════════════════════════════════════════════════════════════
+
+stops_published = COUNTROWS ( fct_stops )
+
+stops_statued = CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_statued] = TRUE () )
+
+failures = CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_failure] = TRUE () )
+
+absences = CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_absence] = TRUE () )
+
+planned_late_failures =
+CALCULATE (
+    COUNTROWS ( fct_stops ),
+    fct_stops[is_failure] = TRUE (),
+    fct_stops[is_planned_late] = TRUE ()
+)
+
+// Espaces distincts derrière le chiffre affiché : sert au seuil de diffusion.
+org_count = DISTINCTCOUNT ( fct_stops[org_key] )
+
+is_publishable = [org_count] >= 5
+
+// Scénario choisi : 1 = bas, 2 = central (par défaut), 3 = haut.
+scenario_selected = SELECTEDVALUE ( Scenario[ordre], 2 )
+
+failure_cost_eur_low = SUM ( fct_stops[failure_cost_eur_low] )
+failure_cost_eur_central = SUM ( fct_stops[failure_cost_eur] )
+failure_cost_eur_high = SUM ( fct_stops[failure_cost_eur_high] )
+
+// Montant brut du scénario choisi, sans le seuil : utilisé à l'intérieur des autres mesures.
+failure_cost_eur_raw =
+SWITCH (
+    [scenario_selected],
+    1, [failure_cost_eur_low],
+    3, [failure_cost_eur_high],
+    [failure_cost_eur_central]
+)
+
+revenue_at_risk_eur_raw =
+SWITCH (
+    [scenario_selected],
+    1, SUM ( fct_stops[revenue_at_risk_eur_low] ),
+    3, SUM ( fct_stops[revenue_at_risk_eur_high] ),
+    SUM ( fct_stops[revenue_at_risk_eur] )
+)
+
+
+// ═══ 3. Volet 1 : chiffrer et localiser le coût des échecs (pages 1 et 2) ═══════════════════════
+
+failure_rate = IF ( [is_publishable], DIVIDE ( [failures], [stops_statued] ) )
+
+absence_rate = IF ( [is_publishable], DIVIDE ( [absences], [stops_statued] ) )
+
+// Même calcul que absence_rate : ce nom sert à la carte de chaleur jour × tranche de 30 min (kpi.md).
+absence_rate_by_slot = [absence_rate]
+
+failure_cost_eur = IF ( [is_publishable], [failure_cost_eur_raw] )
+
+failure_unit_cost_eur = IF ( [is_publishable], DIVIDE ( [failure_cost_eur_raw], [failures] ) )
+
+// Coût des échecs par espace et par mois : moyenne, sur les mois affichés, du coût du mois
+// divisé par les espaces présents ce mois-là (comme kpi_failure_cost_monthly).
+failure_cost_per_org_month_eur =
+IF (
+    [is_publishable],
+    AVERAGEX (
+        VALUES ( dim_date[month_start] ),
+        DIVIDE ( [failure_cost_eur_raw], [org_count] )
+    )
+)
+
+revenue_at_risk_eur = IF ( [is_publishable], [revenue_at_risk_eur_raw] )
+
+planned_late_failure_share = IF ( [is_publishable], DIVIDE ( [planned_late_failures], [failures] ) )
+
+// Part du coût portée par les 20 % de créneaux les plus coûteux. Un créneau = métier × jour de semaine
+// × tranche de 30 min. Calculée à la volée : suit les filtres de la page et le scénario.
+// Contrôle : sur toute la période en simulé, central, elle doit égaler la table kpi_failure_concentration (≈ 70 %).
+failure_cost_top20_slots_share =
+VAR cells =
+    FILTER (
+        ADDCOLUMNS (
+            SUMMARIZE (
+                FILTER ( fct_stops, fct_stops[is_statued] = TRUE () && NOT ISBLANK ( fct_stops[slot_id] ) ),
+                fct_stops[metier],
+                dim_date[weekday_num],
+                fct_stops[slot_id]
+            ),
+            "@cost", [failure_cost_eur_raw]
+        ),
+        NOT ISBLANK ( [@cost] )
+    )
+VAR topCount = ROUNDUP ( COUNTROWS ( cells ) * 0.2, 0 )
+VAR topCells = TOPN ( topCount, cells, [@cost], DESC )
+RETURN
+    IF ( [is_publishable], DIVIDE ( SUMX ( topCells, [@cost] ), SUMX ( cells, [@cost] ) ) )
+
+// Fourchette affichée sous chaque montant, par exemple « 65 k€ à 320 k€ ».
+failure_cost_eur_range =
+IF (
+    [is_publishable],
+    FORMAT ( [failure_cost_eur_low] / 1000, "#,0" ) & " k€ à "
+        & FORMAT ( [failure_cost_eur_high] / 1000, "#,0" ) & " k€"
+)
+
+failure_unit_cost_eur_range =
+IF (
+    [is_publishable],
+    FORMAT ( DIVIDE ( [failure_cost_eur_low], [failures] ), "#,0.00" ) & " € à "
+        & FORMAT ( DIVIDE ( [failure_cost_eur_high], [failures] ), "#,0.00" ) & " €"
+)
+
+
+// ═══ 4. Contexte : santé du produit (page 4) ═════════════════════════════════════════════════════
+
+status_coverage_rate = IF ( [is_publishable], DIVIDE ( [stops_statued], [stops_published] ) )
+
+delivery_final_rate =
+IF (
+    [is_publishable],
+    DIVIDE (
+        CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_final_delivered] = TRUE () ),
+        [stops_statued]
+    )
+)
+
+km_per_stop = DIVIDE ( SUM ( fct_routes[distance_km] ), SUM ( fct_routes[stops_count] ) )
+
+minutes_per_stop = DIVIDE ( SUM ( fct_routes[duration_min] ), SUM ( fct_routes[stops_count] ) )
+
+// Les mesures hebdomadaires ne s'affichent que pour une semaine d'au moins 5 espaces ayant publié.
+weekly_is_publishable = SUM ( kpi_product_weekly[orgs_publishing] ) >= 5
+
+// À afficher par semaine (axe : kpi_product_weekly[week_start]). Additionner des semaines n'a pas de sens.
+orgs_active = IF ( [weekly_is_publishable], SUM ( kpi_product_weekly[orgs_active] ) )
+
+// Carte « espaces actifs » : dernière semaine terminée.
+orgs_active_last_week =
+VAR lastWeek =
+    CALCULATE (
+        MAX ( kpi_product_weekly[week_start] ),
+        kpi_product_weekly[is_complete_week] = TRUE ()
+    )
+RETURN
+    CALCULATE ( [orgs_active], kpi_product_weekly[week_start] = lastWeek )
+
+team_adoption_rate =
+IF (
+    [weekly_is_publishable],
+    DIVIDE ( SUM ( kpi_product_weekly[orgs_active_using_team] ), SUM ( kpi_product_weekly[orgs_active] ) )
+)
+
+// Approximation de portal_open_rate (voir kpi.md) : part des espaces dont un livreur a ouvert le portail.
+portal_org_rate =
+IF (
+    [weekly_is_publishable],
+    DIVIDE ( SUM ( kpi_product_weekly[orgs_publishing_portal_opened] ), SUM ( kpi_product_weekly[orgs_publishing] ) )
+)
+
+unplanned_rate =
+IF (
+    [weekly_is_publishable],
+    DIVIDE ( SUM ( kpi_product_weekly[optim_unplanned] ), SUM ( kpi_product_weekly[optim_stops] ) )
+)
+
+// Activation à 7 jours : espaces ayant publié dans les 7 jours suivant leur création / espaces créés.
+// dim_org n'est pas reliée à dim_source : TREATAS lui applique la source choisie dans le segment.
+// Les espaces trop récents (fenêtre de 7 jours non écoulée) et les espaces inconnus sont exclus.
+activation_rate_7d =
+VAR orgs =
+    CALCULATETABLE (
+        dim_org,
+        dim_org[is_activation_window_complete] = TRUE (),
+        dim_org[is_unknown_org] = FALSE (),
+        TREATAS ( VALUES ( dim_source[source] ), dim_org[source] )
+    )
+VAR created = COUNTROWS ( orgs )
+VAR activated = COUNTROWS ( FILTER ( orgs, dim_org[is_activated_7d] = TRUE () ) )
+RETURN
+    IF ( created >= 5, DIVIDE ( activated, created ) )
+
+// Rétention : part d'une cohorte ayant publié pendant la semaine N. Matrice : lignes cohort_week, colonnes week_n.
+retention_week_n =
+IF (
+    SUM ( kpi_retention_cohort[cohort_size] ) >= 5,
+    DIVIDE ( SUM ( kpi_retention_cohort[orgs_retained] ), SUM ( kpi_retention_cohort[cohort_size] ) )
+)
+
+satisfaction_avg =
+IF (
+    DISTINCTCOUNT ( fct_feedback[org_key] ) >= 5,
+    AVERAGE ( fct_feedback[rating_global] )
+)
+
+
+// ═══ 5. Bandeaux et libellés ═════════════════════════════════════════════════════════════════════
+
+// Bandeau en haut de chaque page (PROJET.md, section 4.3).
+source_banner =
+SWITCH (
+    SELECTEDVALUE ( dim_source[source] ),
+    "simulated", "Données simulées : générées par le simulateur, elles ne décrivent pas de vrais clients",
+    "real", "Données réelles, pseudonymisées : usage interne uniquement",
+    "Choisissez une seule source dans le segment Source"
+)
+
+scenario_banner =
+"Hypothèses de coût : scénario " & LOWER ( SELECTEDVALUE ( Scenario[Scénario], "Central" ) )
+    & " (hypotheses/couts.yaml)"
+
+// Message affiché à la place d'un visuel vide quand le groupe compte moins de 5 espaces.
+publishable_note =
+IF (
+    NOT [is_publishable] && [org_count] > 0,
+    "Moins de 5 espaces dans cette sélection : chiffres masqués (règle RGPD)"
+)
