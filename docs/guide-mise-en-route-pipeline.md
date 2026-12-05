@@ -86,7 +86,7 @@ Le script fonctionne une fois la PR du jalon 4 fusionnée (il est sur `main`). I
 2. Si l'essai est vert : relancer **sans** cocher Essai. Compter 3 à 5 minutes. Le run charge `raw_real` puis construit la production.
 3. M'envoyer le lien du run (ou une capture du résumé) : je vérifie les comptages et les avertissements. Le journal ne contient aucune donnée, seulement des nombres.
 
-Ensuite, le pipeline tourne seul chaque nuit à 5 h (heure de Paris, 6 h en été). Un e-mail de GitHub te prévient en cas d'échec.
+Ensuite, le pipeline tourne seul chaque nuit vers 5 h 20 (heure de Paris, 6 h 20 en été). Un e-mail de GitHub te prévient en cas d'échec.
 
 ## Revenir en arrière
 

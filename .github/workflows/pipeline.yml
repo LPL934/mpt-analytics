@@ -8,7 +8,9 @@ name: Pipeline quotidien
 
 on:
   schedule:
-    - cron: "0 4 * * *"   # 4 h UTC : 5 h à Paris en hiver, 6 h en été
+    # 4 h 17 UTC : 5 h 17 à Paris en hiver, 6 h 17 en été. Pas à l'heure pile : GitHub y est le plus
+    # chargé, et peut alors retarder ou abandonner une tâche planifiée (aucun run du 5 décembre à 4 h).
+    - cron: "17 4 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

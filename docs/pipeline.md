@@ -5,7 +5,7 @@
 ## Le schéma
 
 ```
-Supabase (production)                GitHub Actions, chaque nuit à 4 h UTC             BigQuery (Paris)
+Supabase (production)                GitHub Actions, chaque nuit à 4 h 17 UTC             BigQuery (Paris)
 schéma analytics : 9 vues            ┌──────────────────────────────────────┐
 clés HMAC, textes filtrés     ──────►│ 1. extract_real.py                   │
 lu par analytics_reader              │    contrat · RGPD · contrôles        │──────► raw_real (remplacé)
@@ -98,9 +98,19 @@ Run manuel complet, [#47436527129](https://github.com/LPL934/mpt-analytics/actio
 
 Aucune ligne retirée par la purge RGPD : aucun espace supprimé, et l'historique remonte à septembre 2026.
 
+## Vérifier soi-même que le pipeline a tourné
+
+1. **Dans GitHub** : onglet **Actions** → **Pipeline quotidien** → filtre **Event : schedule**. Il doit y avoir un run par jour, vers 5 h 20 à Paris, avec une coche verte. Le résumé du run affiche le tableau des comptages.
+2. **Dans BigQuery** (console Google Cloud → BigQuery → nouvelle requête) :
+   ```sql
+   select max(loaded_at) as dernier_chargement from `ID_DU_PROJET.raw_real.orgs`;
+   ```
+   L'heure est en UTC : elle doit dater de la nuit dernière.
+3. **E-mails** : github.com → Settings → Notifications → **Actions** : cocher e-mail et « Only notify for failed workflows ». Pour une tâche planifiée, GitHub prévient la personne qui a modifié la ligne `cron` en dernier.
+
 ## Limites connues
 
 - GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans activité. Un e-mail prévient avant ; un commit ou un clic sur « Enable workflow » suffit.
-- L'heure de déclenchement est approximative : GitHub peut retarder une tâche planifiée de quelques minutes à une heure.
+- L'heure de déclenchement est approximative : GitHub peut retarder une tâche planifiée de quelques minutes à une heure, et même l'abandonner aux heures pleines. Le 5 décembre 2026, le run de 4 h 00 UTC n'a jamais été créé ; le déclenchement est passé à 4 h 17. **Un run abandonné n'envoie aucun e-mail** : seul un contrôle (section précédente) le révèle.
 - Le chargement complet convient tant que les volumes restent modestes (moins d'un million de lignes). Au-delà, passer `product_events` en chargement incrémental.
 - `raw_simulated` n'est pas rechargé chaque nuit : le simulé couvre une période fixe (voir `scripts/load_simulated.py`).
