@@ -1,0 +1,37 @@
+{
+  "name": "Ma Petite Tournée",
+  "dataColors": ["#1A1916", "#E2502E", "#B8960C", "#4F6D8A", "#8C8577", "#3E7D5A", "#C7BFAE", "#7A3B2E"],
+  "foreground": "#1A1916",
+  "foregroundNeutralSecondary": "#5E5A52",
+  "foregroundNeutralTertiary": "#8C8577",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3EEE2",
+  "backgroundNeutral": "#E6DFCF",
+  "tableAccent": "#FFD400",
+  "good": "#3E7D5A",
+  "neutral": "#B8960C",
+  "bad": "#E2502E",
+  "maximum": "#E2502E",
+  "center": "#FFE680",
+  "minimum": "#F3EEE2",
+  "textClasses": {
+    "title": { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1A1916" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#1A1916" },
+    "label": { "fontFace": "Segoe UI", "fontSize": 10, "color": "#5E5A52" },
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 28, "color": "#1A1916" }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F3EEE2" } }, "transparency": 0 }]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": false }],
+        "dropShadow": [{ "show": false }]
+      }
+    }
+  }
+}

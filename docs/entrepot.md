@@ -46,11 +46,12 @@ La macro `generate_schema_name` choisit le dataset, et `union_raw` décide si le
       │                 │
   dim_metier        dim_driver
 
-   fct_routes (une tournée)      fct_feedback (une réponse)
+   fct_routes (une tournée)      fct_feedback (une réponse)      fct_product_events (un événement)
 ```
 
 - **Grain** de `fct_stops` : un arrêt publié. Chaque ligne porte ses indicateurs (`is_statued`, `is_failure`, `is_absence`…) et ses montants en trois scénarios (`failure_cost_eur_low`, `failure_cost_eur`, `failure_cost_eur_high`).
 - Les **dimensions** décrivent le contexte : qui (`dim_org`, `dim_driver`), quand (`dim_date`, `dim_slot`), quoi (`dim_metier` avec ses hypothèses de coût).
+- Les tables de contexte (jalon 5) : `kpi_product_weekly` (santé du produit par semaine) et `kpi_retention_cohort` (rétention par cohorte de création). Détails dans [dashboard.md](dashboard.md).
 - Les **tables de KPI** (`kpi_*`) sont des agrégats prêts à l'emploi. Elles gardent numérateurs et dénominateurs (`failures`, `stops_statued`…), pour que Power BI puisse ré-agréger sans faire la moyenne de taux, une erreur classique.
 
 ## Les règles métier, et où elles sont écrites

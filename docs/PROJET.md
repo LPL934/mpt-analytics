@@ -143,7 +143,7 @@ Principe : **une donnée simulée ne doit jamais pouvoir passer pour une donnée
 | BigQuery, couche brute | dataset `raw_real` (accès restreint) | dataset `raw_simulated` |
 | BigQuery, couches dbt | `staging` et `marts`, colonne `source` sur chaque ligne | idem |
 | BigQuery, exposition publique | aucune | dataset `marts_public` : vues filtrées sur `source = 'simulated'` |
-| Power BI | fichier privé, non publié | fichier `.pbix` publié en démo |
+| Power BI | fichier privé (`marts`), hors du dépôt, non publié | projet PBIP de démo (`marts_public`) versionné dans `powerbi/mpt-demo/`, avec PDF et captures (pas de lien public : voir jalon 5) |
 | App Streamlit publique | non connectée | connectée à `marts_public` seulement |
 
 ### 4.2 Conventions d'identification
@@ -207,3 +207,4 @@ Décisions prises par Lucas le 3 décembre 2026.
 | 2026-12-04 | Jalon 3 : plan validé ; familles de coût pour les 23 métiers du produit, fourchettes par famille ; clé `claude-dev` limitée au simulé ; `raw_real` vide jusqu'au jalon 4 ; dbt Core 1.12 | Voir `docs/plan-jalon-3.md` |
 | 2026-12-04 | Jalon 4 : plan validé ; fédération d'identité GitHub → Google Cloud (aucune clé stockée) ; dépendance `psycopg` ; chargement complet chaque nuit avec purge RGPD à l'extraction ; « espaces inconnus » pour les clés orphelines | Voir `docs/plan-jalon-4.md` et `docs/pipeline.md` |
 | 2026-12-04 | Pipeline en production : premier run complet réussi (147 tests, 0 erreur) | Voir `docs/pipeline.md`, « Premier lancement » |
+| 2026-12-05 | Jalon 5 : plan validé ; page 3 réservée jusqu'aux jalons 7-8 ; démo en PBIP versionné avec captures et PDF (le service Power BI refuse les adresses personnelles) ; visuels montés par Lucas avec un guide ; 3 modèles dbt pour la page Contexte ; `portal_org_rate` remplace `portal_open_rate`, non mesurable | Voir `docs/plan-jalon-5.md` et `docs/dashboard.md` |
