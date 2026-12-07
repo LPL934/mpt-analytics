@@ -35,9 +35,10 @@ cd dbt && dbt build --profiles-dir .
 
 | Dossier | Contenu |
 | --- | --- |
-| `docs/` | [document de référence](docs/PROJET.md), [dictionnaire des KPI](docs/kpi.md), [plan du jalon 2](docs/plan-jalon-2.md), [inventaire des données](docs/inventaire-donnees.md), [fiche RGPD](docs/rgpd.md), [exploration du simulé](docs/exploration-simulee.md), [pipeline quotidien](docs/pipeline.md) |
+| `docs/` | [document de référence](docs/PROJET.md), [dictionnaire des KPI](docs/kpi.md), [plan du jalon 2](docs/plan-jalon-2.md), [inventaire des données](docs/inventaire-donnees.md), [fiche RGPD](docs/rgpd.md), [exploration du simulé](docs/exploration-simulee.md), [pipeline quotidien](docs/pipeline.md), [dashboard](docs/dashboard.md) |
 | `dbt/` | entrepôt BigQuery : staging, intermediate, marts (modèle en étoile), tests et documentation ([description](docs/entrepot.md)) |
 | `scripts/` | création des datasets BigQuery, fédération d'identité GitHub, extraction du réel, chargement du simulé, génération des seeds et du SQL des tables brutes |
+| `powerbi/` | requêtes Power Query, mesures DAX et thème du dashboard ; projet de démo `mpt-demo/` (simulé seulement) ([description](docs/dashboard.md), [guide](docs/guide-power-bi.md)) |
 | `.github/workflows/` | CI (tests, `dbt parse`) et pipeline quotidien ([description](docs/pipeline.md)) |
 | `hypotheses/` | hypothèses économiques du coût d'un échec, sourcées ou à valider, avec fourchettes |
 | `contracts/` | contrat des tables brutes, commun à l'extraction réelle et au simulateur |
@@ -55,7 +56,7 @@ cd dbt && dbt build --profiles-dir .
 | 2. Collecte dans le produit | fait (en production depuis le 3 décembre 2026) |
 | 3. Entrepôt BigQuery + dbt, coût d'un échec | fait ([plan](docs/plan-jalon-3.md), [description](docs/entrepot.md), [mise en route GCP](docs/guide-mise-en-route-gcp.md)) |
 | 4. Pipeline quotidien | fait, en production depuis le 4 décembre 2026 ([plan](docs/plan-jalon-4.md), [fonctionnement](docs/pipeline.md), [mise en route](docs/guide-mise-en-route-pipeline.md)) |
-| 5. Dashboard Power BI | à venir |
+| 5. Dashboard Power BI | en cours : modèles de contexte, mesures et guide prêts, visuels à monter ([plan](docs/plan-jalon-5.md), [description](docs/dashboard.md), [guide](docs/guide-power-bi.md)) |
 | 6. Modèle de risque d'absence | à venir |
 | 7. Gain de l'alerte (test A/B) | à venir |
 | 8. Business case offre Pro | à venir |

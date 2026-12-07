@@ -49,6 +49,15 @@ models:
         description: Lundi de la semaine de création (cohorte).
       - name: size_class
         description: Taille de l'espace en livreurs actifs.
+      - name: first_published_date
+        description: Jour de la première publication de tournée (heure de Paris).
+      - name: is_activated_7d
+        description: Première publication dans les 7 jours suivant la création (KPI activation_rate_7d).
+        data_tests: [not_null]
+      - name: is_activation_window_complete
+        description: >
+          La création date d'au moins 7 jours avant la fin des données : l'activation est observable.
+          Les espaces trop récents sont exclus du taux d'activation.
       - name: is_unknown_org
         description: >
           Espace connu seulement par ses livreurs, tournées, événements ou retours (absent de la table
@@ -142,6 +151,36 @@ models:
                 to: ref('dim_org')
                 field: org_key
 
+  - name: fct_product_events
+    description: >
+      Un événement produit, sans les propriétés brutes : seules celles utiles aux KPI de contexte
+      sont extraites. org_key est nul pour un utilisateur sans compte.
+    data_tests: [valid_source]
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null, key_matches_source]
+      - name: org_key
+        data_tests:
+          - key_matches_source
+          - relationships:
+              arguments:
+                to: ref('dim_org')
+                field: org_key
+      - name: event
+        data_tests: [not_null]
+      - name: week_start
+        description: Lundi de la semaine de l'événement (heure de Paris).
+      - name: optim_stops
+        description: route_optimized, arrêts soumis au moteur.
+      - name: optim_unplanned
+        description: route_optimized, arrêts que le moteur n'a pas pu planifier.
+      - name: optim_cached
+        description: route_optimized, résultat servi par le cache (exclu des KPI pour ne pas compter deux fois).
+      - name: team_feature
+        description: team_feature_used, fonction équipe utilisée.
+      - name: portal_first_visit
+        description: portal_opened, première ouverture du lien par le livreur.
+
   - name: fct_feedback
     description: Une réponse au questionnaire, sans texte libre.
     data_tests: [valid_source]
@@ -184,3 +223,51 @@ models:
 
   - name: kpi_status_coverage
     description: Taux de suivi des statuts par mois, source et métier (vue sur kpi_failure_cost_monthly).
+
+  - name: kpi_product_weekly
+    description: >
+      Contexte, santé du produit : une ligne par semaine (lundi) et par source. KPI : orgs_active,
+      team_adoption_rate, portal_org_rate, km_per_stop, minutes_per_stop, unplanned_rate.
+    data_tests:
+      - valid_source
+      - unique:
+          arguments:
+            column_name: "format('%t|%s', week_start, source)"
+    columns:
+      - name: orgs_publishing
+        description: Espaces ayant publié au moins une tournée dans la semaine.
+      - name: orgs_active
+        description: Espaces ayant publié sur au moins 3 jours distincts de la semaine (règle de get_org_kpis, en semaine calendaire).
+      - name: orgs_active_using_team
+        description: Espaces actifs ayant utilisé au moins une fonction équipe dans la semaine.
+      - name: orgs_publishing_portal_opened
+        description: Espaces ayant publié dont au moins un lien livreur a été ouvert dans la semaine.
+      - name: portal_org_rate
+        description: >
+          Approximation de portal_open_rate : l'événement portal_opened ne porte pas la tournée, on mesure
+          donc la part des espaces dont un livreur a ouvert le portail, pas la part des tournées.
+      - name: unplanned_rate
+        description: Arrêts non planifiables / arrêts soumis au moteur, hors résultats servis par le cache.
+      - name: is_publishable
+        description: Au moins 5 espaces ayant publié dans la semaine (règle RGPD).
+      - name: is_complete_week
+        description: La semaine est terminée dans les données. La dernière semaine, partielle, sous-estime les espaces actifs.
+
+  - name: kpi_retention_cohort
+    description: >
+      Contexte : rétention par cohorte de création (semaine). Une ligne par cohorte, semaine N et source.
+      KPI : retention_week_n.
+    data_tests:
+      - valid_source
+      - unique:
+          arguments:
+            column_name: "format('%t|%d|%s', cohort_week, week_n, source)"
+    columns:
+      - name: week_n
+        description: 0 = semaine de création, 1 = semaine suivante, etc.
+      - name: cohort_size
+        description: Espaces créés dans la semaine de la cohorte.
+      - name: orgs_retained
+        description: Espaces de la cohorte ayant publié au moins une tournée pendant la semaine N.
+      - name: is_publishable
+        description: Cohorte d'au moins 5 espaces (règle RGPD).

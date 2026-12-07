@@ -1,6 +1,6 @@
 # Dictionnaire des KPI
 
-> Jalon 0, version 2 (3 décembre 2026) : recentrée sur la problématique business du projet. Chaque KPI est défini une seule fois ici. Les mesures DAX de Power BI et les modèles dbt portent le même nom (colonne « Nom technique »). Toute modification passe par ce fichier, puis par le journal des décisions de `docs/PROJET.md`.
+> Jalon 0, version 2 (3 décembre 2026) : recentrée sur la problématique business du projet. Chaque KPI est défini une seule fois ici. Les mesures DAX de Power BI et les modèles dbt portent le même nom (colonne « Nom technique »). Toute modification passe par ce fichier, puis par le journal des décisions de `docs/PROJET.md`. Version 2.1 (5 décembre 2026, jalon 5) : précisions sur `orgs_active`, `activation_rate_7d`, `unplanned_rate`, ajout de `portal_org_rate`. Mesures DAX : `powerbi/mesures.dax`.
 
 ## Problématique
 
@@ -96,11 +96,12 @@ Ces KPI ne répondent pas directement à la problématique. Ils servent de conte
 | Taux de livraison final | `delivery_final_rate` | arrêts dont le dernier statut est `delivered` / arrêts statués | oui |
 | Km par arrêt | `km_per_stop` | somme des km / somme des arrêts | oui |
 | Minutes par arrêt | `minutes_per_stop` | somme des minutes / somme des arrêts | oui |
-| Taux d'arrêts non planifiables | `unplanned_rate` | arrêts non planifiés / arrêts soumis au moteur | oui (depuis le 16/11/2026) |
-| Taux d'activation à 7 jours | `activation_rate_7d` | espaces ayant publié dans les 7 jours suivant leur création / espaces créés | oui |
-| Espaces actifs | `orgs_active` | espaces ayant publié sur au moins 3 jours d'une semaine (règle de `get_org_kpis()`) | oui |
+| Taux d'arrêts non planifiables | `unplanned_rate` | arrêts non planifiés / arrêts soumis au moteur, hors résultats servis par le cache | oui (depuis le 16/11/2026) |
+| Taux d'activation à 7 jours | `activation_rate_7d` | espaces ayant publié dans les 7 jours suivant leur création / espaces créés depuis au moins 7 jours | oui |
+| Espaces actifs | `orgs_active` | espaces ayant publié sur au moins 3 jours distincts d'une semaine calendaire (lundi-dimanche). `get_org_kpis()` applique la même règle aux 7 derniers jours glissants : les chiffres peuvent différer légèrement | oui |
 | Rétention hebdomadaire par cohorte | `retention_week_n` | part d'une cohorte de création ayant publié en semaine N | oui |
 | Adoption des fonctions équipe | `team_adoption_rate` | espaces actifs utilisant au moins une fonction équipe / espaces actifs | oui |
-| Taux d'ouverture du portail livreur | `portal_open_rate` | tournées dont le lien a été ouvert / tournées publiées | partiel |
+| Taux d'ouverture du portail livreur | `portal_open_rate` | tournées dont le lien a été ouvert / tournées publiées | non : `portal_opened` ne porte pas la tournée |
+| Espaces dont le portail est ouvert | `portal_org_rate` | espaces ayant publié dont un livreur a ouvert le portail dans la semaine / espaces ayant publié. Approximation de `portal_open_rate` | oui (jalon 5) |
 | Satisfaction | `satisfaction_avg` | moyenne de `rating_global` | oui |
 | Thèmes des retours | `feedback_topic_share` | part des retours par thème (classification LLM) ; le thème « créneaux » alimente le volet 1 | jalon 9 |
