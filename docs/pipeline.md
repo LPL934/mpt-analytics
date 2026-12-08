@@ -114,3 +114,9 @@ Aucune ligne retirée par la purge RGPD : aucun espace supprimé, et l'historiqu
 - L'heure de déclenchement est approximative : GitHub peut retarder une tâche planifiée de quelques minutes à une heure, et même l'abandonner aux heures pleines. Le 5 décembre 2026, le run de 4 h 00 UTC n'a jamais été créé ; le déclenchement est passé à 4 h 17. **Un run abandonné n'envoie aucun e-mail** : seul un contrôle (section précédente) le révèle.
 - Le chargement complet convient tant que les volumes restent modestes (moins d'un million de lignes). Au-delà, passer `product_events` en chargement incrémental.
 - `raw_simulated` n'est pas rechargé chaque nuit : le simulé couvre une période fixe (voir `scripts/load_simulated.py`).
+
+## Incidents
+
+| Date | Étape | Symptôme | Cause | Correction |
+| --- | --- | --- | --- | --- |
+| 2026-12-08 | dbt build | `FAIL 3 not_null_dim_org_is_activated_7d` | Nouvelle colonne du jalon 5. Les 3 « espaces inconnus » du réel ont des tournées mais pas de date de création : la comparaison avec une date nulle donne nul, pas faux. Le simulé n'a aucun espace inconnu avec tournées, donc le test passait en développement | `coalesce(…, false)` dans `dim_org` : un espace sans date de création n'est jamais compté comme activé |
