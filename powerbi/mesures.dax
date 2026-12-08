@@ -12,10 +12,11 @@
 
 // Source des données. Reliée à la colonne source de chaque table de faits et de KPI (pas aux dimensions,
 // pour éviter deux chemins de filtre vers la même table).
+// DAX ne distingue pas la casse : « source » et « Source » seraient la même colonne, d'où « Libellé ».
 dim_source =
 DATATABLE (
     "source", STRING,
-    "Source", STRING,
+    "Libellé", STRING,
     {
         { "simulated", "Simulé" },
         { "real", "Réel" }

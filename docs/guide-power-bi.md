@@ -102,7 +102,7 @@ Tout est dans [`powerbi/mesures.dax`](../powerbi/mesures.dax), commenté.
 
 1. **Affichage → Thèmes → Parcourir les thèmes** → [`powerbi/theme-mpt.json`](../powerbi/theme-mpt.json). Couleurs du produit : bitume, craie, terracotta pour ce qui coûte.
 2. Sur la première page, construire l'**en-tête** qui sera copié sur toutes les pages :
-   - un **segment** sur `dim_source[Source]` : Paramètres du segment → **Sélection unique** activée, valeur **Simulé** sélectionnée ;
+   - un **segment** sur `dim_source[Libellé]` : Paramètres du segment → **Sélection unique** activée, valeur **Simulé** sélectionnée ;
    - un **segment** sur `Scenario[Scénario]` : sélection unique, **Central** sélectionné (trier par `ordre` : sélectionner la colonne `Scénario` → Trier par colonne → `ordre`) ;
    - une **carte** (nouvelle carte, ou zone de texte avec valeur dynamique) qui affiche `source_banner`, et une autre, plus petite, pour `scenario_banner` ;
    - un segment de dates sur `dim_date[date_day]` (style **Entre**).
