@@ -42,8 +42,8 @@ select
   r.first_published_date,
   -- Activation (docs/kpi.md, activation_rate_7d) : première publication dans les 7 jours suivant la création.
   -- La fenêtre n'est complète que si la création date d'au moins 7 jours avant la fin des données.
-  r.first_published_date is not null
-    and r.first_published_date <= date_add(o.created_date, interval 7 day) as is_activated_7d,
+  -- Un espace inconnu a des tournées mais pas de date de création : il n'est jamais compté comme activé.
+  coalesce(r.first_published_date <= date_add(o.created_date, interval 7 day), false) as is_activated_7d,
   o.created_date <= date_sub(de.last_data_date, interval 7 day) as is_activation_window_complete,
   o.deleted_at is not null as is_deleted,
   o.is_unknown_org,
