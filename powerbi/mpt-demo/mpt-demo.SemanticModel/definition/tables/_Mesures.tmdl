@@ -1,0 +1,345 @@
+table _Mesures
+	lineageTag: bc069e33-cdc9-43d2-b0df-e21e09452bbe
+
+	measure stops_published = COUNTROWS ( fct_stops )
+		formatString: 0
+		displayFolder: 1. Base
+		lineageTag: b4974512-afad-4c68-842e-79d9dd7496f7
+
+	measure stops_statued = CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_statued] = TRUE () )
+		formatString: 0
+		displayFolder: 1. Base
+		lineageTag: 0b771108-c9e7-4a26-9072-5d5281b50822
+
+	measure failures = CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_failure] = TRUE () )
+		formatString: 0
+		displayFolder: 1. Base
+		lineageTag: ba6e5c5f-641f-480f-b527-c5debbdd620d
+
+	measure absences = CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_absence] = TRUE () )
+		formatString: 0
+		displayFolder: 1. Base
+		lineageTag: 84e0e203-06a9-42ad-804d-58f89f878b21
+
+	measure planned_late_failures =
+			
+			CALCULATE (
+			    COUNTROWS ( fct_stops ),
+			    fct_stops[is_failure] = TRUE (),
+			    fct_stops[is_planned_late] = TRUE ()
+			)
+		formatString: 0
+		displayFolder: 1. Base
+		lineageTag: ae31415b-a022-400e-904c-121f7004dc9a
+
+	measure org_count = DISTINCTCOUNT ( fct_stops[org_key] )
+		formatString: 0
+		displayFolder: 1. Base
+		lineageTag: 1fdd4cd5-8725-41f5-803a-847b836dc64d
+
+	measure is_publishable = [org_count] >= 5
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: 1. Base
+		lineageTag: b0c7671d-6f51-4136-b22a-7ee9052e9bfa
+
+	measure scenario_selected = SELECTEDVALUE ( Scenario[ordre], 2 )
+		formatString: 0
+		displayFolder: 1. Base
+		lineageTag: d9ae19ff-24e7-4e52-a8bd-bbb0248ecaa1
+
+	measure failure_cost_eur_low = SUM ( fct_stops[failure_cost_eur_low] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1. Base
+		lineageTag: ba7cd15a-ca12-4eb1-ad45-64c2fadde361
+
+	measure failure_cost_eur_central = SUM ( fct_stops[failure_cost_eur] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1. Base
+		lineageTag: 4cc7718c-166b-4442-84c6-3d814d76e5f1
+
+	measure failure_cost_eur_high = SUM ( fct_stops[failure_cost_eur_high] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1. Base
+		lineageTag: 397116e2-0770-4fad-ad61-30eaca1cce8d
+
+	measure failure_cost_eur_raw =
+			
+			SWITCH (
+			    [scenario_selected],
+			    1, [failure_cost_eur_low],
+			    3, [failure_cost_eur_high],
+			    [failure_cost_eur_central]
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1. Base
+		lineageTag: 8efcf46f-2d0f-4091-878a-fe6d5144a98e
+
+	measure revenue_at_risk_eur_raw =
+			
+			SWITCH (
+			    [scenario_selected],
+			    1, SUM ( fct_stops[revenue_at_risk_eur_low] ),
+			    3, SUM ( fct_stops[revenue_at_risk_eur_high] ),
+			    SUM ( fct_stops[revenue_at_risk_eur] ))
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		displayFolder: 1. Base
+		lineageTag: 7f4492e0-02ae-4ed4-8650-a126b17c6636
+
+	measure failure_rate = IF ( [is_publishable], DIVIDE ( [failures], [stops_statued] ) )
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 2. Volet 1
+		lineageTag: 02aeca2f-a64e-47f8-af8b-686f79c7ae61
+
+	measure absence_rate = IF ( [is_publishable], DIVIDE ( [absences], [stops_statued] ) )
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 2. Volet 1
+		lineageTag: 3539b8de-98c8-41ae-8a74-c2f4b604cc0b
+
+	measure absence_rate_by_slot = [absence_rate]
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 2. Volet 1
+		lineageTag: d8c44829-b8bc-4cac-b74e-be935325544e
+
+		changedProperty = IsHidden
+
+	measure failure_cost_eur = IF ( [is_publishable], [failure_cost_eur_raw] )
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		displayFolder: 2. Volet 1
+		lineageTag: 0dba3c04-6397-48b8-8815-4db2ff29291b
+
+	measure failure_unit_cost_eur = IF ( [is_publishable], DIVIDE ( [failure_cost_eur_raw], [failures] ) )
+		formatString: #,0.00\ "€";-#,0.00\ "€";#,0.00\ "€"
+		displayFolder: 2. Volet 1
+		lineageTag: 3824edfe-5514-481b-b0ce-c25e282ea873
+
+	measure failure_cost_per_org_month_eur =
+			
+			IF (
+			    [is_publishable],
+			    AVERAGEX (
+			        VALUES ( dim_date[month_start] ),
+			        DIVIDE ( [failure_cost_eur_raw], [org_count] )
+			    )
+			)
+		formatString: #,0\ "€";-#,0\ "€";#,0\ "€"
+		displayFolder: 2. Volet 1
+		lineageTag: 4f41f733-77f1-454f-928c-7e2d30e9bf65
+
+	measure planned_late_failure_share = IF ( [is_publishable], DIVIDE ( [planned_late_failures], [failures] ) )
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 2. Volet 1
+		lineageTag: 756085ab-f35b-4657-b60a-7ad1e95f56ff
+
+	measure failure_cost_top20_slots_share =
+			
+			VAR _cellules =
+			    ADDCOLUMNS (
+			        CALCULATETABLE (
+			            SUMMARIZE ( fct_stops, fct_stops[metier], dim_date[weekday_num], fct_stops[slot_id] ),
+			            fct_stops[is_statued] = TRUE (),
+			            NOT ISBLANK ( fct_stops[slot_id] )
+			        ),
+			        "@cout", [failure_cost_eur_raw]
+			    )
+			VAR _nbTop = ROUNDUP ( COUNTROWS ( _cellules ) * 0.2, 0 )
+			VAR _top = TOPN ( _nbTop, _cellules, [@cout], DESC )
+			RETURN
+			    IF ( [is_publishable], DIVIDE ( SUMX ( _top, [@cout] ), SUMX ( _cellules, [@cout] ) ) )
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 2. Volet 1
+		lineageTag: fbd91c00-86c3-4fd3-bb4f-f9302c4e3411
+
+	measure failure_cost_eur_range =
+			
+			IF (
+			    [is_publishable],
+			    FORMAT ( [failure_cost_eur_low] / 1000, "#,0" ) & " k€ à "
+			        & FORMAT ( [failure_cost_eur_high] / 1000, "#,0" ) & " k€"
+			)
+		displayFolder: 2. Volet 1
+		lineageTag: 6440b66b-4892-4af9-8556-dc64c7f580c1
+
+	measure failure_unit_cost_eur_range =
+			
+			IF (
+			    [is_publishable],
+			    FORMAT ( DIVIDE ( [failure_cost_eur_low], [failures] ), "#,0.00" ) & " € à "
+			        & FORMAT ( DIVIDE ( [failure_cost_eur_high], [failures] ), "#,0.00" ) & " €"
+			)
+		displayFolder: 2. Volet 1
+		lineageTag: 4b4d2913-529e-48aa-a06e-3d746ce4ca16
+
+	measure status_coverage_rate = IF ( [is_publishable], DIVIDE ( [stops_statued], [stops_published] ) )
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 3. Contexte
+		lineageTag: af3d7468-dacf-4a37-8400-2882ff34d949
+
+	measure delivery_final_rate =
+			
+			IF (
+			    [is_publishable],
+			    DIVIDE (
+			        CALCULATE ( COUNTROWS ( fct_stops ), fct_stops[is_final_delivered] = TRUE () ),
+			        [stops_statued]
+			    )
+			)
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 3. Contexte
+		lineageTag: 6edf3eae-7031-4a97-81c3-96aa0470800d
+
+	measure km_per_stop = DIVIDE ( SUM ( fct_routes[distance_km] ), SUM ( fct_routes[stops_count] ) )
+		formatString: 0.00
+		displayFolder: 3. Contexte
+		lineageTag: 3ef76e7b-00e1-4894-a8ec-b276482fc19f
+
+	measure minutes_per_stop = DIVIDE ( SUM ( fct_routes[duration_min] ), SUM ( fct_routes[stops_count] ) )
+		formatString: 0.00
+		displayFolder: 3. Contexte
+		lineageTag: 11201c3d-7ef9-4ba0-b81e-662a73821488
+
+	measure weekly_is_publishable = SUM ( kpi_product_weekly[orgs_publishing] ) >= 5
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: 3. Contexte
+		lineageTag: 7c2b8010-682e-4c9a-8813-592e37785a19
+
+	measure orgs_active = IF ( [weekly_is_publishable], SUM ( kpi_product_weekly[orgs_active] ) )
+		formatString: 0
+		displayFolder: 3. Contexte
+		lineageTag: 74d1a9fa-2380-4196-a315-de4818f8c67d
+
+	measure orgs_active_last_week =
+			
+			VAR lastWeek =
+			    CALCULATE (
+			        MAX ( kpi_product_weekly[week_start] ),
+			        kpi_product_weekly[is_complete_week] = TRUE ()
+			    )
+			RETURN
+			    CALCULATE ( [orgs_active], kpi_product_weekly[week_start] = lastWeek )
+		formatString: 0
+		displayFolder: 3. Contexte
+		lineageTag: 999cd98e-2bec-4b20-86f2-faf6e3fe5677
+
+	measure team_adoption_rate =
+			
+			IF (
+			    [weekly_is_publishable],
+			    DIVIDE ( SUM ( kpi_product_weekly[orgs_active_using_team] ), SUM ( kpi_product_weekly[orgs_active] ) )
+			)
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 3. Contexte
+		lineageTag: 627503a9-1251-4571-b04a-6d9e1d577ca6
+
+	measure portal_org_rate =
+			
+			IF (
+			    [weekly_is_publishable],
+			    DIVIDE ( SUM ( kpi_product_weekly[orgs_publishing_portal_opened] ), SUM ( kpi_product_weekly[orgs_publishing] ) )
+			)
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 3. Contexte
+		lineageTag: 369e8b17-06d5-444d-a256-77679107cab0
+
+	measure unplanned_rate = ```
+			
+			IF (
+			    [weekly_is_publishable],
+			    DIVIDE ( SUM ( kpi_product_weekly[optim_unplanned] ), SUM ( kpi_product_weekly[optim_stops] ) )
+			)
+			
+			```
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 3. Contexte
+		lineageTag: e577acae-25d0-441e-8168-78c0ffed824f
+
+	measure activation_rate_7d =
+			
+			VAR orgs =
+			    CALCULATETABLE (
+			        dim_org,
+			        dim_org[is_activation_window_complete] = TRUE (),
+			        dim_org[is_unknown_org] = FALSE (),
+			        TREATAS ( VALUES ( dim_source[source] ), dim_org[source] )
+			    )
+			VAR created = COUNTROWS ( orgs )
+			VAR activated = COUNTROWS ( FILTER ( orgs, dim_org[is_activated_7d] = TRUE () ) )
+			RETURN
+			    IF ( created >= 5, DIVIDE ( activated, created ) )
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 3. Contexte
+		lineageTag: d25e5d8c-b600-43d9-9774-797b9ca02f1a
+
+	measure retention_week_n =
+			
+			IF (
+			    SUM ( kpi_retention_cohort[cohort_size] ) >= 5,
+			    DIVIDE ( SUM ( kpi_retention_cohort[orgs_retained] ), SUM ( kpi_retention_cohort[cohort_size] ) )
+			)
+		formatString: 0.0\ %;-0.0\ %;0.0\ %
+		displayFolder: 3. Contexte
+		lineageTag: 37e75914-53fe-4480-99f9-93f91314e4f3
+
+	measure satisfaction_avg =
+			
+			IF (
+			    DISTINCTCOUNT ( fct_feedback[org_key] ) >= 5,
+			    AVERAGE ( fct_feedback[rating_global] )
+			)
+		formatString: 0.00
+		displayFolder: 3. Contexte
+		lineageTag: ca946667-ed07-4e6a-9f19-93c21669edfe
+
+	measure source_banner =
+			
+			SWITCH (
+			    SELECTEDVALUE ( dim_source[source] ),
+			    "simulated", "Données simulées : générées par le simulateur, elles ne décrivent pas de vrais clients",
+			    "real", "Données réelles, pseudonymisées : usage interne uniquement",
+			    "Choisissez une seule source dans le segment Source"
+			)
+		displayFolder: 4. Libellés
+		lineageTag: 1c844f95-6bb7-4722-bfc1-2ef774900adc
+
+	measure scenario_banner =
+			
+			"Hypothèses de coût : scénario " & LOWER ( SELECTEDVALUE ( Scenario[Scénario], "Central" ) )
+			    & " (hypotheses/couts.yaml)"
+		displayFolder: 4. Libellés
+		lineageTag: 3cb5ca27-fc2d-45c0-9207-7fbf8914beed
+
+	measure publishable_note =
+			
+			IF (
+			    NOT [is_publishable] && [org_count] > 0,
+			    "Moins de 5 espaces dans cette sélection : chiffres masqués (règle RGPD)"
+			)
+		displayFolder: 4. Libellés
+		lineageTag: eebdb3b2-d698-4834-8485-732c98ef98fe
+
+	measure revenue_at_risk_eur = IF ( [is_publishable], [revenue_at_risk_eur_raw] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Volet 1
+		lineageTag: c705fa95-6fc6-450f-bca0-14ecfeae095c
+
+	column 'Colonne 1'
+		dataType: string
+		isHidden
+		lineageTag: e8438afb-6aaf-458e-ac4c-90d06becb6ca
+		summarizeBy: none
+		sourceColumn: Colonne 1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Mesures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Colonne 1" = _t]),
+				    #"Type modifié" = Table.TransformColumnTypes(Source,{{"Colonne 1", type text}})
+				in
+				    #"Type modifié"
+
+	annotation PBI_ResultType = Table
+

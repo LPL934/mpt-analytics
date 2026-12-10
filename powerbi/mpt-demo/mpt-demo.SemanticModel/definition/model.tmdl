@@ -1,0 +1,40 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["ProjetGCP","Dataset","LireTable","fct_stops","dim_date","dim_metier","dim_org","dim_driver","fct_routes","fct_feedback","kpi_product_weekly","kpi_retention_cohort","dim_slot","_Mesures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fct_stops
+ref table DateTableTemplate_c1c8ecbd-c10a-44e9-8e2c-e75818ebaeaf
+ref table dim_date
+ref table dim_metier
+ref table dim_org
+ref table LocalDateTable_e9c588c0-629d-419c-afd6-2358e738f0a0
+ref table LocalDateTable_765da64d-540d-4c72-ad8b-0f8d6eb0aa98
+ref table LocalDateTable_1a4a7aa8-19fa-4553-ab69-0d66831bb1b5
+ref table LocalDateTable_5fe42b78-92cc-483b-afc7-dae7dcc36af0
+ref table LocalDateTable_5adf130a-140b-41aa-a4ce-2d19b6b299d3
+ref table dim_driver
+ref table fct_routes
+ref table LocalDateTable_23dd89b5-2eb8-497f-a6a4-f01dc21b6d96
+ref table fct_feedback
+ref table kpi_product_weekly
+ref table kpi_retention_cohort
+ref table LocalDateTable_b45500fb-e66b-439e-b9e2-5da215e2733e
+ref table LocalDateTable_75fd767d-9333-4ce2-b87d-c866d97cbb84
+ref table dim_slot
+ref table dim_source
+ref table Scenario
+ref table _Mesures
+
+ref cultureInfo fr-FR
+

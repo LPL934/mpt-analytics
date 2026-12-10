@@ -1,0 +1,471 @@
+table fct_stops
+	lineageTag: c62463d1-e895-433a-98e4-60d76062c361
+
+	column stop_key
+		dataType: string
+		isHidden
+		lineageTag: 58c75931-fd20-448b-ba44-6dc3d66f1942
+		summarizeBy: none
+		sourceColumn: stop_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column route_key
+		dataType: string
+		lineageTag: 4d05776e-dfaf-4c4e-aa24-3359cb4116ea
+		summarizeBy: none
+		sourceColumn: route_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column org_key
+		dataType: string
+		lineageTag: 4dc708b4-1fa8-4641-8989-475a0515a5bd
+		summarizeBy: none
+		sourceColumn: org_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_key
+		dataType: string
+		lineageTag: 5b700143-e89e-46c2-849e-94055524f6ed
+		summarizeBy: none
+		sourceColumn: driver_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column route_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 65c8e97d-bb8f-40d2-a042-6e2616fd3465
+		summarizeBy: none
+		sourceColumn: route_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column slot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f30336e3-5e97-4990-bb21-3456ee4bb8e9
+		summarizeBy: none
+		sourceColumn: slot_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column metier
+		dataType: string
+		lineageTag: 229edc30-e671-42e9-8ee0-99e994cf9bc0
+		summarizeBy: none
+		sourceColumn: metier
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column famille
+		dataType: string
+		lineageTag: a1718bb8-5e42-4eda-8495-b4aca976b0b9
+		summarizeBy: none
+		sourceColumn: famille
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column stop_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 2fa0202b-4c8a-4d45-bece-2fa287e23a9e
+		summarizeBy: sum
+		sourceColumn: stop_rank
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_arrival_min
+		dataType: int64
+		formatString: 0
+		lineageTag: c7609064-212e-4bbe-a4b0-474cac4d7235
+		summarizeBy: sum
+		sourceColumn: planned_arrival_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column tw_start_min
+		dataType: int64
+		formatString: 0
+		lineageTag: e13d6dee-7f2c-4f0a-8596-6b382b9e2549
+		summarizeBy: sum
+		sourceColumn: tw_start_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column tw_end_min
+		dataType: int64
+		formatString: 0
+		lineageTag: f4782d41-e9f0-422e-ab7f-6bda4f69dad1
+		summarizeBy: sum
+		sourceColumn: tw_end_min
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_time_window
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a0a92451-a9df-43e7-afae-6da9a623d405
+		summarizeBy: none
+		sourceColumn: has_time_window
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_planned_late
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 27cbeb2d-0900-47cb-9f73-1925d227a79a
+		summarizeBy: none
+		sourceColumn: is_planned_late
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column travel_min_from_prev
+		dataType: double
+		lineageTag: cc7d3d2a-2be9-4f46-bc6b-70dfb220b448
+		summarizeBy: sum
+		sourceColumn: travel_min_from_prev
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column geocode_approximate
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 05cd3660-8913-4d63-b3e2-32b2d3859e88
+		summarizeBy: none
+		sourceColumn: geocode_approximate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_redelivery
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1c4cd11a-266b-4e28-bce5-e5e6bac2abc0
+		summarizeBy: none
+		sourceColumn: is_redelivery
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column redelivery_reason
+		dataType: string
+		lineageTag: ee46c144-aae2-4c55-9ce7-94b4ebc97f9c
+		summarizeBy: none
+		sourceColumn: redelivery_reason
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_status
+		dataType: string
+		lineageTag: 7691a9fe-f2a7-4d76-bb96-4d8fdeba7eaa
+		summarizeBy: none
+		sourceColumn: first_status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column final_status
+		dataType: string
+		lineageTag: 304bf65d-3afc-476f-a6df-dad57f6684e9
+		summarizeBy: none
+		sourceColumn: final_status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_changes
+		dataType: int64
+		formatString: 0
+		lineageTag: b7faf8c5-0e0a-4fda-a89d-84d84601f9f8
+		summarizeBy: sum
+		sourceColumn: status_changes
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_statued
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2d55a569-cc51-4220-88d0-ab7978365930
+		summarizeBy: none
+		sourceColumn: is_statued
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_failure
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 987708fa-11b5-4e4e-971a-b5de6fb0731a
+		summarizeBy: none
+		sourceColumn: is_failure
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_absence
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8c247d7e-341d-4ac0-87e3-d69d4d723758
+		summarizeBy: none
+		sourceColumn: is_absence
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_deferred
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5cc47be2-4710-4ea7-aba5-22831cf4a62b
+		summarizeBy: none
+		sourceColumn: is_deferred
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_final_delivered
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 85cf3ff3-58f3-496b-a41c-c2fa7b2c9d12
+		summarizeBy: none
+		sourceColumn: is_final_delivered
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_recovered
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9244343e-d416-4912-bacf-1bb214b7e255
+		summarizeBy: none
+		sourceColumn: is_recovered
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column minutes_per_stop
+		dataType: double
+		lineageTag: 4735f5ff-5ea8-4e0a-a385-78116d906041
+		summarizeBy: sum
+		sourceColumn: minutes_per_stop
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column km_per_stop
+		dataType: double
+		lineageTag: ae764421-4b8b-41f7-beac-011f93e0c7bf
+		summarizeBy: sum
+		sourceColumn: km_per_stop
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column passage_cost_eur_low
+		dataType: double
+		lineageTag: 7e22fe30-2526-4e49-8459-919a5bd7ea5a
+		summarizeBy: sum
+		sourceColumn: passage_cost_eur_low
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column passage_cost_eur
+		dataType: double
+		lineageTag: 34e70d77-70be-434d-a1f8-19035889790f
+		summarizeBy: sum
+		sourceColumn: passage_cost_eur
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column passage_cost_eur_high
+		dataType: double
+		lineageTag: 1a225a43-0cdc-437e-beca-1c12a41c6b76
+		summarizeBy: sum
+		sourceColumn: passage_cost_eur_high
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column failure_cost_eur_low
+		dataType: double
+		lineageTag: b6080431-e7d1-4da3-8e93-e03951d74801
+		summarizeBy: sum
+		sourceColumn: failure_cost_eur_low
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column failure_cost_eur
+		dataType: double
+		lineageTag: e9625cdf-daca-4486-9226-62d5b9992397
+		summarizeBy: sum
+		sourceColumn: failure_cost_eur
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column failure_cost_eur_high
+		dataType: double
+		lineageTag: d61ca340-6976-486f-9905-027ca725fb4d
+		summarizeBy: sum
+		sourceColumn: failure_cost_eur_high
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_at_risk_eur_low
+		dataType: double
+		lineageTag: c058e9bb-c459-4eaa-a2b6-39827d47dbda
+		summarizeBy: sum
+		sourceColumn: revenue_at_risk_eur_low
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_at_risk_eur
+		dataType: double
+		lineageTag: 51090e25-9d3a-4853-9039-8a8d3ff41bcb
+		summarizeBy: sum
+		sourceColumn: revenue_at_risk_eur
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_at_risk_eur_high
+		dataType: double
+		lineageTag: acbe2b2f-c0c6-4989-a5fe-7f1914d333ac
+		summarizeBy: sum
+		sourceColumn: revenue_at_risk_eur_high
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hypotheses_version
+		dataType: string
+		lineageTag: dae89b86-659c-453c-baeb-cbe98b6dc67a
+		summarizeBy: none
+		sourceColumn: hypotheses_version
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: eb0b769b-d133-40ca-ac59-62fdc07fc9b1
+		summarizeBy: none
+		sourceColumn: source
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_version
+		dataType: string
+		lineageTag: 05c7a996-db64-40b2-863a-a0c97f77629a
+		summarizeBy: none
+		sourceColumn: scenario_version
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_stops = m
+		mode: import
+		source =
+				let
+				    Source = LireTable("fct_stops")
+				in
+				    Source
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

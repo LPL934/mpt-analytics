@@ -1,0 +1,129 @@
+table dim_metier
+	lineageTag: 018004d5-a572-40d2-86a2-ebe93a68534d
+
+	column metier
+		dataType: string
+		lineageTag: f8e107db-1ee7-4d38-ba6b-09316411d019
+		summarizeBy: none
+		sourceColumn: metier
+
+		annotation SummarizationSetBy = Automatic
+
+	column famille
+		dataType: string
+		lineageTag: 6ff252c5-59fc-42f4-87e4-805c616c61d1
+		summarizeBy: none
+		sourceColumn: famille
+
+		annotation SummarizationSetBy = Automatic
+
+	column panier_moyen_bas
+		dataType: double
+		lineageTag: e0241c2b-d1b1-4630-8645-9153d42214f7
+		summarizeBy: none
+		sourceColumn: panier_moyen_bas
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column panier_moyen
+		dataType: double
+		lineageTag: 01baa549-4803-4d3e-998c-00386de2b106
+		summarizeBy: none
+		sourceColumn: panier_moyen
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column panier_moyen_haut
+		dataType: double
+		lineageTag: a8dd8586-1dd3-449f-aaf8-a44ca43b93dc
+		summarizeBy: none
+		sourceColumn: panier_moyen_haut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taux_perte_produit_bas
+		dataType: double
+		lineageTag: 6602eeb3-60b7-4efd-9dc3-9ade2aada98c
+		summarizeBy: none
+		sourceColumn: taux_perte_produit_bas
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taux_perte_produit
+		dataType: double
+		lineageTag: d204fa43-1c27-4754-8807-68cfedb96249
+		summarizeBy: none
+		sourceColumn: taux_perte_produit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taux_perte_produit_haut
+		dataType: double
+		lineageTag: 6d2bac68-e115-4e98-9654-ff9c180cbdf9
+		summarizeBy: none
+		sourceColumn: taux_perte_produit_haut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taux_reprogrammation_bas
+		dataType: double
+		lineageTag: b0e8ba52-04be-4c5c-b1d3-646efd0e92d5
+		summarizeBy: none
+		sourceColumn: taux_reprogrammation_bas
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taux_reprogrammation
+		dataType: double
+		lineageTag: 821a74e2-397b-4b98-bd4f-9a6c4e743258
+		summarizeBy: none
+		sourceColumn: taux_reprogrammation
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column taux_reprogrammation_haut
+		dataType: double
+		lineageTag: bd1441c1-43d8-41f5-ab68-90fb73dd8194
+		summarizeBy: none
+		sourceColumn: taux_reprogrammation_haut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column hypotheses_version
+		dataType: string
+		lineageTag: 8ef9f88f-c9c3-4790-b942-65084f89876b
+		summarizeBy: none
+		sourceColumn: hypotheses_version
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_metier = m
+		mode: import
+		source =
+				let
+				    Source = LireTable("dim_metier")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

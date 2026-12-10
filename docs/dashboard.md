@@ -25,7 +25,7 @@ BigQuery (Paris)                                   Power BI Desktop
 marts_public  (vues, simulé, groupes ≥ 5) ───┐      ┌──────────────┐
                                              ├────► │ LireTable()  │ ──► 10 tables importées
 marts         (tables, réel + simulé)    ───┘      └──────────────┘      + dim_source, Scenario
-                                                                          + 41 mesures DAX
+                                                                          + 39 mesures DAX
 ```
 
 - **Un seul modèle, deux fichiers.** La démo (`powerbi/mpt-demo/`, format PBIP, versionnée) lit `marts_public` ; le fichier privé, hors du dépôt, lit `marts`. Les vues publiques portent le même nom que les tables (alias dbt), donc seul le paramètre `Dataset` change. Le script `scripts/check_data_files.sh`, lancé en CI, refuse un projet de démo qui lirait `marts` et tout cache de données Power BI.
@@ -89,3 +89,4 @@ Ce sont des données **simulées** : elles montrent que la chaîne fonctionne et
 - **Espaces actifs par semaine calendaire.** Le produit (`get_org_kpis()`) compte « 3 jours distincts sur les 7 derniers jours glissants ». Le dashboard applique la même règle du lundi au dimanche, pour tracer une courbe : les chiffres peuvent différer légèrement.
 - **Ouverture du portail approchée.** L'événement `portal_opened` ne dit pas quelle tournée a été ouverte. `portal_org_rate` mesure la part des espaces dont un livreur a ouvert le portail dans la semaine, pas la part des tournées ouvertes (`portal_open_rate` de kpi.md).
 - **Pas de lien public.** Le service Power BI refuse les adresses personnelles. La démo se consulte via le dépôt (projet PBIP, PDF, captures). Une publication web avec l'adresse du domaine reste possible ; voir [plan-jalon-5.md](plan-jalon-5.md).
+- **Tables de dates automatiques.** Le projet de démo contient encore les tables `LocalDateTable_*` créées par l'option « Date/heure automatique ». Elles ne servent à aucune mesure ; les désactiver (Options → Fichier actif → Chargement des données) allège le modèle.

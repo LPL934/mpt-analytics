@@ -1,0 +1,187 @@
+table fct_routes
+	lineageTag: c66d9a9e-c14f-47f9-9731-88bf30a9a293
+
+	column route_key
+		dataType: string
+		isHidden
+		lineageTag: 2280c412-cf97-49f8-bb09-123532e03938
+		summarizeBy: none
+		sourceColumn: route_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column org_key
+		dataType: string
+		lineageTag: 1f74bc27-f973-41f1-b270-32151b252fee
+		summarizeBy: none
+		sourceColumn: org_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_key
+		dataType: string
+		lineageTag: ac3e7149-b7c9-4148-acb6-ed94ac1c39b0
+		summarizeBy: none
+		sourceColumn: driver_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column route_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 09ee97f5-ed10-4654-b018-0b46973b21d1
+		summarizeBy: none
+		sourceColumn: route_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column published_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 019980b8-8590-49ed-842e-02afd2903e55
+		summarizeBy: none
+		sourceColumn: published_at
+
+		variation Variation
+			isDefault
+			relationship: bcd577a6-4fb2-45a7-ac26-6f718b3e3278
+			defaultHierarchy: LocalDateTable_23dd89b5-2eb8-497f-a6a4-f01dc21b6d96.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+	column stops_count
+		dataType: int64
+		formatString: 0
+		lineageTag: 5554569c-b724-43dd-8e1a-c487cfa3bd65
+		summarizeBy: sum
+		sourceColumn: stops_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: double
+		lineageTag: acef7f5e-de6f-4839-93c4-753684caeaf4
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column duration_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 5696f839-50fb-49e2-b1af-fdb50cd1b716
+		summarizeBy: sum
+		sourceColumn: duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column stops_published
+		dataType: int64
+		formatString: 0
+		lineageTag: 479e861e-f770-4407-971d-3ca9a6287521
+		summarizeBy: sum
+		sourceColumn: stops_published
+
+		annotation SummarizationSetBy = Automatic
+
+	column stops_statued
+		dataType: int64
+		formatString: 0
+		lineageTag: 2874150b-a2c9-4ff0-a6cd-3a45d2114f00
+		summarizeBy: sum
+		sourceColumn: stops_statued
+
+		annotation SummarizationSetBy = Automatic
+
+	column failures
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c7c4a89-6f15-46e4-9276-82dfbb666409
+		summarizeBy: sum
+		sourceColumn: failures
+
+		annotation SummarizationSetBy = Automatic
+
+	column absences
+		dataType: int64
+		formatString: 0
+		lineageTag: ac3cdfe6-a019-40bf-9c50-15b37aa9e05c
+		summarizeBy: sum
+		sourceColumn: absences
+
+		annotation SummarizationSetBy = Automatic
+
+	column failure_cost_eur_low
+		dataType: double
+		lineageTag: d45b7ba3-47d2-408d-876e-410d66469efe
+		summarizeBy: sum
+		sourceColumn: failure_cost_eur_low
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column failure_cost_eur
+		dataType: double
+		lineageTag: 30732ca2-e99b-48ee-b0d9-70cad339f8d6
+		summarizeBy: sum
+		sourceColumn: failure_cost_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column failure_cost_eur_high
+		dataType: double
+		lineageTag: 7e7f4620-6985-476f-b8b7-a165ec623748
+		summarizeBy: sum
+		sourceColumn: failure_cost_eur_high
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_at_risk_eur
+		dataType: double
+		lineageTag: 550dbbb8-aa1d-4951-bc1d-0a531a1283a1
+		summarizeBy: sum
+		sourceColumn: revenue_at_risk_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column source
+		dataType: string
+		lineageTag: c304e227-fe6f-448f-b00e-c5c499ca6098
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_version
+		dataType: string
+		lineageTag: 8f0f2b1c-3f4b-44b1-b23e-d3114b18870d
+		summarizeBy: none
+		sourceColumn: scenario_version
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_routes = m
+		mode: import
+		source =
+				let
+				    Source = LireTable("fct_routes")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

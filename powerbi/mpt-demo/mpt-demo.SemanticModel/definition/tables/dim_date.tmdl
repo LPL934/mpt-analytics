@@ -1,0 +1,130 @@
+table dim_date
+	lineageTag: 61eb170b-5144-40c1-9626-bd9145e57c98
+	dataCategory: Time
+
+	column date_day
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: d35e0759-de2f-4955-95d5-46d9377c7146
+		summarizeBy: none
+		sourceColumn: date_day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 56998b7b-18c8-4c6b-a3ab-1e7459142473
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9fa1c867-a3c6-4f7f-a6d6-9285b578883f
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year_month
+		dataType: string
+		lineageTag: fc2b9535-2bb4-4e1b-b9fa-02f3f51b484d
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column iso_week
+		dataType: int64
+		formatString: 0
+		lineageTag: f3b232b4-8afb-4b04-ab08-a11164661c95
+		summarizeBy: sum
+		sourceColumn: iso_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e2c0d8d4-41ca-4652-b458-6f6aa74803c9
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column weekday_num
+		dataType: int64
+		formatString: 0
+		lineageTag: ff0d114d-ef10-40c0-b98a-751b406b2670
+		summarizeBy: sum
+		sourceColumn: weekday_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_label
+		dataType: string
+		lineageTag: 78f2872a-6a5f-497b-ae6c-5755bdd7b3a4
+		summarizeBy: none
+		sourceColumn: weekday_label
+		sortByColumn: weekday_num
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: da8bddea-dbf9-4b48-b792-c1dc9ba31672
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_holiday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9bbf247a-0900-410d-b986-c51f6b9a5078
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	column holiday_label
+		dataType: string
+		lineageTag: e34d855e-5586-4832-976f-499a83a868c7
+		summarizeBy: none
+		sourceColumn: holiday_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column commercial_event
+		dataType: string
+		lineageTag: da035b43-01d3-4724-8082-afdfcec35f81
+		summarizeBy: none
+		sourceColumn: commercial_event
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = LireTable("dim_date")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

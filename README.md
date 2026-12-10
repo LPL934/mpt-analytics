@@ -56,7 +56,7 @@ cd dbt && dbt build --profiles-dir .
 | 2. Collecte dans le produit | fait (en production depuis le 3 décembre 2026) |
 | 3. Entrepôt BigQuery + dbt, coût d'un échec | fait ([plan](docs/plan-jalon-3.md), [description](docs/entrepot.md), [mise en route GCP](docs/guide-mise-en-route-gcp.md)) |
 | 4. Pipeline quotidien | fait, en production depuis le 4 décembre 2026 ([plan](docs/plan-jalon-4.md), [fonctionnement](docs/pipeline.md), [mise en route](docs/guide-mise-en-route-pipeline.md)) |
-| 5. Dashboard Power BI | en cours : modèles de contexte, mesures et guide prêts, visuels à monter ([plan](docs/plan-jalon-5.md), [description](docs/dashboard.md), [guide](docs/guide-power-bi.md)) |
+| 5. Dashboard Power BI | en cours : 4 pages montées, projet de démo dans `powerbi/mpt-demo/` ; captures et PDF à venir ([plan](docs/plan-jalon-5.md), [description](docs/dashboard.md), [guide](docs/guide-power-bi.md)) |
 | 6. Modèle de risque d'absence | à venir |
 | 7. Gain de l'alerte (test A/B) | à venir |
 | 8. Business case offre Pro | à venir |

@@ -1,0 +1,31 @@
+expression ProjetGCP = "mpt-analytics" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 21e2e9ca-5877-41ab-a411-e42fdc6144ff
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Dataset = "marts_public" meta [IsParameterQuery=true, List={"marts_public", "marts", "dev_marts_public"}, DefaultValue=..., Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0d3a7721-ab6b-4889-9807-7b20b7473649
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression LireTable =
+		// Lit une table du dataset choisi. Les vues de marts_public portent le même nom que les tables
+		// de marts (alias dbt) : changer le paramètre Dataset suffit à basculer tout le modèle.
+		(nom as text) as table =>
+		let
+		    Source = GoogleBigQuery.Database([BillingProject = ProjetGCP]),
+		    Projet = Source{[Name = ProjetGCP]}[Data],
+		    Donnees = Projet{[Name = Dataset]}[Data],
+		    Table = Donnees{[Name = nom]}[Data]
+		in
+		    Table
+	lineageTag: 3e1bf2d3-48b0-4059-bcb8-b629fbf9060b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+

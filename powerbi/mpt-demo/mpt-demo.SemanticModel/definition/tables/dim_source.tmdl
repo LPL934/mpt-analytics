@@ -1,0 +1,34 @@
+table dim_source
+	lineageTag: d50d598b-bdd4-4a88-af1b-90f914745414
+
+	column source
+		lineageTag: a15009ea-5cb9-4ec3-a7b2-4ae7d89b0395
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [source]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Libellé
+		lineageTag: 2db31507-5fcd-4242-b1c7-671a06df8b43
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Libellé]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_source = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "source", STRING,
+				    "Libellé", STRING,
+				    {
+				        { "simulated", "Simulé" },
+				        { "real", "Réel" }
+				    }
+				)
+
+	annotation PBI_Id = c40ca4f0c51549228970da9216746755
+

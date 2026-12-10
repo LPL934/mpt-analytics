@@ -1,0 +1,144 @@
+table fct_feedback
+	lineageTag: 609093bd-ae11-48cc-871a-e80b6e220bd3
+
+	column feedback_id
+		dataType: string
+		lineageTag: 2017af78-1f38-450b-8fdb-2b896fa21e05
+		summarizeBy: none
+		sourceColumn: feedback_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column org_key
+		dataType: string
+		lineageTag: 47227bea-111e-43f8-9bff-79e418d368d8
+		summarizeBy: none
+		sourceColumn: org_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column feedback_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0cec963e-8d0c-4131-9214-fd24b06d212a
+		summarizeBy: none
+		sourceColumn: feedback_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column metier
+		dataType: string
+		lineageTag: 3e85923b-5f24-4996-a035-7431beb48925
+		summarizeBy: none
+		sourceColumn: metier
+
+		annotation SummarizationSetBy = Automatic
+
+	column outil_precedent
+		dataType: string
+		lineageTag: 5759b379-6d64-418d-bb70-a2d8dada51ce
+		summarizeBy: none
+		sourceColumn: outil_precedent
+
+		annotation SummarizationSetBy = Automatic
+
+	column frequence
+		dataType: string
+		lineageTag: 9494c664-453c-403a-87ec-25c09a906759
+		summarizeBy: none
+		sourceColumn: frequence
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating_global
+		dataType: int64
+		formatString: 0
+		lineageTag: e68f4edf-97dc-4b37-add9-7a457b5c528f
+		summarizeBy: sum
+		sourceColumn: rating_global
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating_optim
+		dataType: int64
+		formatString: 0
+		lineageTag: b5cc3f7d-2247-473b-a900-a444326f2f8c
+		summarizeBy: sum
+		sourceColumn: rating_optim
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating_ui
+		dataType: int64
+		formatString: 0
+		lineageTag: e947ff3f-d989-40d7-a3da-708e4cdbcc31
+		summarizeBy: sum
+		sourceColumn: rating_ui
+
+		annotation SummarizationSetBy = Automatic
+
+	column rating_geocoding
+		dataType: int64
+		formatString: 0
+		lineageTag: 639ddf8c-20cb-4f19-9e05-12b0c611b6a8
+		summarizeBy: sum
+		sourceColumn: rating_geocoding
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_comment
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 65826ebe-5916-4841-859d-9bd01a615b4c
+		summarizeBy: none
+		sourceColumn: has_comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column panier_moyen_tranche
+		dataType: string
+		lineageTag: a92f2b3b-48a6-4e11-b8ef-a636075d9061
+		summarizeBy: none
+		sourceColumn: panier_moyen_tranche
+
+		annotation SummarizationSetBy = Automatic
+
+	column prix_max_mensuel
+		dataType: int64
+		formatString: 0
+		lineageTag: da0b799b-aad3-4c55-a5cf-01123c4a9df4
+		summarizeBy: sum
+		sourceColumn: prix_max_mensuel
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 7fdab6d7-6300-435d-95a0-ba8dd1f79ec4
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_version
+		dataType: string
+		lineageTag: 20ceef93-00c0-4547-89e2-21a2c9f76323
+		summarizeBy: none
+		sourceColumn: scenario_version
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_feedback = m
+		mode: import
+		source =
+				let
+				    Source = LireTable("fct_feedback")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

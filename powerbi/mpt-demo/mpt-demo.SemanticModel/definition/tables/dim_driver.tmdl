@@ -1,0 +1,103 @@
+table dim_driver
+	lineageTag: 0eebd059-d98e-46fc-b2a5-c9f82b8cf56f
+
+	column driver_key
+		dataType: string
+		isHidden
+		lineageTag: 75c44441-6175-48cc-8ed1-c1b3e416773e
+		summarizeBy: none
+		sourceColumn: driver_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column org_key
+		dataType: string
+		lineageTag: c7910382-41a7-4711-b932-e9d3803ffd5b
+		summarizeBy: none
+		sourceColumn: org_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_type
+		dataType: string
+		lineageTag: 27e3a9ad-8742-4dd7-a626-9ab405027836
+		summarizeBy: none
+		sourceColumn: vehicle_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column work_start_min
+		dataType: int64
+		formatString: 0
+		lineageTag: d2ed10f0-c152-43c8-adff-c7f4ad917375
+		summarizeBy: none
+		sourceColumn: work_start_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column work_end_min
+		dataType: int64
+		formatString: 0
+		lineageTag: c33452fc-801b-48f1-bdbb-b06cb9ddb54d
+		summarizeBy: none
+		sourceColumn: work_end_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_email
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c9e35074-161c-4341-95f4-6047777cb56a
+		summarizeBy: none
+		sourceColumn: has_email
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_phone
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 71a90e31-80fc-4f7e-aea8-b1f109e15bdf
+		summarizeBy: none
+		sourceColumn: has_phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_active
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 709e4ab6-85d6-4b75-a313-a5af12761ed8
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 7f05508f-bce3-469b-a4b0-d468be47890c
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_version
+		dataType: string
+		lineageTag: 1ef9e28d-b484-4bec-904f-43efa87f7178
+		summarizeBy: none
+		sourceColumn: scenario_version
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_driver = m
+		mode: import
+		source =
+				let
+				    Source = LireTable("dim_driver")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
