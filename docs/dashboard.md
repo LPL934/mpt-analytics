@@ -25,7 +25,7 @@ BigQuery (Paris)                                   Power BI Desktop
 marts_public  (vues, simulé, groupes ≥ 5) ───┐      ┌──────────────┐
                                              ├────► │ LireTable()  │ ──► 10 tables importées
 marts         (tables, réel + simulé)    ───┘      └──────────────┘      + dim_source, Scenario
-                                                                          + 41 mesures DAX
+                                                                          + 39 mesures DAX
 ```
 
 - **Un seul modèle, deux fichiers.** La démo (`powerbi/mpt-demo/`, format PBIP, versionnée) lit `marts_public` ; le fichier privé, hors du dépôt, lit `marts`. Les vues publiques portent le même nom que les tables (alias dbt), donc seul le paramètre `Dataset` change. Le script `scripts/check_data_files.sh`, lancé en CI, refuse un projet de démo qui lirait `marts` et tout cache de données Power BI.
