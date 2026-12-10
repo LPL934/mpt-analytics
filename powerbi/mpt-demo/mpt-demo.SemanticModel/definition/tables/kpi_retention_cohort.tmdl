@@ -1,0 +1,101 @@
+table kpi_retention_cohort
+	lineageTag: 5e372a76-e4aa-43a0-b55d-19eef53dc0ec
+
+	column source
+		dataType: string
+		lineageTag: 4e8c4c62-fe41-4d9a-b0b8-58873ce3bcdb
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort_week
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b8af0f03-e865-433a-978c-53a48efb9e9e
+		summarizeBy: none
+		sourceColumn: cohort_week
+
+		variation Variation
+			isDefault
+			relationship: 42ef748c-be0a-4930-9419-d3b7eb5659e2
+			defaultHierarchy: LocalDateTable_b45500fb-e66b-439e-b9e2-5da215e2733e.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column week_n
+		dataType: int64
+		formatString: 0
+		lineageTag: c7dfefcc-4457-45f5-a980-c5053e5e6ea0
+		summarizeBy: sum
+		sourceColumn: week_n
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 51b06144-3e14-4bf7-a9cd-0f0d17002a7d
+		summarizeBy: none
+		sourceColumn: week_start
+
+		variation Variation
+			isDefault
+			relationship: 1ad16ded-5057-4ff9-9ed2-89ffdbf1e74c
+			defaultHierarchy: LocalDateTable_75fd767d-9333-4ce2-b87d-c866d97cbb84.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cohort_size
+		dataType: int64
+		formatString: 0
+		lineageTag: acb85dcd-211b-4306-b4a9-f4c34802edce
+		summarizeBy: sum
+		sourceColumn: cohort_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column orgs_retained
+		dataType: int64
+		formatString: 0
+		lineageTag: fa9176a4-9d80-4dca-8d1e-f6b6605191e5
+		summarizeBy: sum
+		sourceColumn: orgs_retained
+
+		annotation SummarizationSetBy = Automatic
+
+	column retention_week_n
+		dataType: double
+		lineageTag: 0d5d44cc-17b3-4ae8-9a69-c11a00bc5d66
+		summarizeBy: sum
+		sourceColumn: retention_week_n
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_publishable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fe6a001b-b542-4e0c-b320-42e626428f15
+		summarizeBy: none
+		sourceColumn: is_publishable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition kpi_retention_cohort = m
+		mode: import
+		source =
+				let
+				    Source = LireTable ("kpi_retention_cohort")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

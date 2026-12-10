@@ -1,0 +1,202 @@
+table kpi_product_weekly
+	lineageTag: 577f8dee-c3d2-495e-ba53-26e1486a262d
+
+	column source
+		dataType: string
+		lineageTag: 6914c8cf-c098-427b-83d0-cde5377ed32e
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4973a89a-5441-4129-a86d-6eaddb2b0470
+		summarizeBy: none
+		sourceColumn: week_start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column orgs_publishing
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ef6d042-cb7a-4f39-b731-89090a8dfb9f
+		summarizeBy: sum
+		sourceColumn: orgs_publishing
+
+		annotation SummarizationSetBy = Automatic
+
+	column orgs_active
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f5793ac-aa69-475e-9302-14c95f9487d0
+		summarizeBy: sum
+		sourceColumn: orgs_active
+
+		annotation SummarizationSetBy = Automatic
+
+	column orgs_active_using_team
+		dataType: int64
+		formatString: 0
+		lineageTag: 72327659-adc8-4082-a976-6e3c3075b592
+		summarizeBy: sum
+		sourceColumn: orgs_active_using_team
+
+		annotation SummarizationSetBy = Automatic
+
+	column orgs_publishing_portal_opened
+		dataType: int64
+		formatString: 0
+		lineageTag: 045f1b37-27ae-4e09-99bc-5e4dc53f6f5b
+		summarizeBy: sum
+		sourceColumn: orgs_publishing_portal_opened
+
+		annotation SummarizationSetBy = Automatic
+
+	column routes_published
+		dataType: int64
+		formatString: 0
+		lineageTag: f83cf125-aa36-4c49-8820-73cd4e0c0195
+		summarizeBy: sum
+		sourceColumn: routes_published
+
+		annotation SummarizationSetBy = Automatic
+
+	column stops_published
+		dataType: int64
+		formatString: 0
+		lineageTag: 9475feba-01d0-4aab-a3ec-88c03d1829ed
+		summarizeBy: sum
+		sourceColumn: stops_published
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_km
+		dataType: double
+		lineageTag: 7d6d7334-5272-42f3-96c6-8e7baeed5a29
+		summarizeBy: sum
+		sourceColumn: distance_km
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column duration_min
+		dataType: int64
+		formatString: 0
+		lineageTag: e148ae60-2ea5-4720-b08e-d88ce308043a
+		summarizeBy: sum
+		sourceColumn: duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column optimizations
+		dataType: int64
+		formatString: 0
+		lineageTag: be0e64df-924b-4966-acbd-83d3390c2160
+		summarizeBy: sum
+		sourceColumn: optimizations
+
+		annotation SummarizationSetBy = Automatic
+
+	column optim_stops
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e59a14b-f6d5-4396-b94b-d20ff462790e
+		summarizeBy: sum
+		sourceColumn: optim_stops
+
+		annotation SummarizationSetBy = Automatic
+
+	column optim_unplanned
+		dataType: int64
+		formatString: 0
+		lineageTag: cb0f84f0-5346-4a61-bca8-28071cd9007f
+		summarizeBy: sum
+		sourceColumn: optim_unplanned
+
+		annotation SummarizationSetBy = Automatic
+
+	column team_adoption_rate
+		dataType: double
+		lineageTag: 5d3748f0-694a-46c1-ab59-3d3d36dcc199
+		summarizeBy: sum
+		sourceColumn: team_adoption_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column portal_org_rate
+		dataType: double
+		lineageTag: 5f65f611-0974-4871-8206-e03132668fe3
+		summarizeBy: sum
+		sourceColumn: portal_org_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column km_per_stop
+		dataType: double
+		lineageTag: 7af5d3a2-0bf2-4db3-9916-3aaf4fffbeea
+		summarizeBy: sum
+		sourceColumn: km_per_stop
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column minutes_per_stop
+		dataType: double
+		lineageTag: 22f01579-4738-4ea2-919c-a06adce245de
+		summarizeBy: sum
+		sourceColumn: minutes_per_stop
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unplanned_rate
+		dataType: double
+		lineageTag: a3ba94c1-cce4-4322-8c5f-6a6d233ca4ca
+		summarizeBy: sum
+		sourceColumn: unplanned_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_complete_week
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 97bc7268-d4be-499f-8f1f-e19293ef669d
+		summarizeBy: none
+		sourceColumn: is_complete_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_publishable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 34b1ab98-1e66-4053-87ed-056683ac2711
+		summarizeBy: none
+		sourceColumn: is_publishable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition kpi_product_weekly = m
+		mode: import
+		source =
+				let
+				    Source = LireTable ("kpi_product_weekly")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

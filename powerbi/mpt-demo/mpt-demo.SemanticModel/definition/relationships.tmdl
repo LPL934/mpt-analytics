@@ -1,0 +1,96 @@
+relationship 16b84b1f-1e2c-4792-8e68-bbb1fcacca7a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_org.created_date
+	toColumn: LocalDateTable_e9c588c0-629d-419c-afd6-2358e738f0a0.Date
+
+relationship 1604de17-ea82-460b-9976-f37e0c712074
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_org.cohort_week
+	toColumn: LocalDateTable_765da64d-540d-4c72-ad8b-0f8d6eb0aa98.Date
+
+relationship 915738f7-85b1-4b29-9f47-e9775555bd23
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_org.first_route_date
+	toColumn: LocalDateTable_1a4a7aa8-19fa-4553-ab69-0d66831bb1b5.Date
+
+relationship 495a4819-d510-4aab-bf77-e117690341c1
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_org.last_route_date
+	toColumn: LocalDateTable_5fe42b78-92cc-483b-afc7-dae7dcc36af0.Date
+
+relationship 33ae1887-da4d-41ba-8941-7ed2406f2e06
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_org.first_published_date
+	toColumn: LocalDateTable_5adf130a-140b-41aa-a4ce-2d19b6b299d3.Date
+
+relationship bcd577a6-4fb2-45a7-ac26-6f718b3e3278
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fct_routes.published_at
+	toColumn: LocalDateTable_23dd89b5-2eb8-497f-a6a4-f01dc21b6d96.Date
+
+relationship 42ef748c-be0a-4930-9419-d3b7eb5659e2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: kpi_retention_cohort.cohort_week
+	toColumn: LocalDateTable_b45500fb-e66b-439e-b9e2-5da215e2733e.Date
+
+relationship 1ad16ded-5057-4ff9-9ed2-89ffdbf1e74c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: kpi_retention_cohort.week_start
+	toColumn: LocalDateTable_75fd767d-9333-4ce2-b87d-c866d97cbb84.Date
+
+relationship cbc4d360-d69d-714b-0403-a2b42a1f08c7
+	fromColumn: fct_stops.route_date
+	toColumn: dim_date.date_day
+
+relationship 154fcf30-9316-b16b-236f-7255b73716ed
+	fromColumn: fct_stops.slot_id
+	toColumn: dim_slot.slot_id
+
+relationship 5ab433ec-bb81-655a-59fd-ee71da6d4ea5
+	fromColumn: fct_stops.org_key
+	toColumn: dim_org.org_key
+
+relationship f30a87d7-7f69-6145-232a-cb0aa356b1cc
+	fromColumn: fct_stops.metier
+	toColumn: dim_metier.metier
+
+relationship b9e1af6d-732b-b75e-aa80-de1576f466d5
+	fromColumn: fct_stops.driver_key
+	toColumn: dim_driver.driver_key
+
+relationship eec816d1-2326-4029-9492-dd2730c6654f
+	fromColumn: fct_routes.route_date
+	toColumn: dim_date.date_day
+
+relationship 46634902-43ee-914a-03ec-abbbed0ad064
+	fromColumn: fct_routes.org_key
+	toColumn: dim_org.org_key
+
+relationship 442d342a-0a92-c54b-4984-65efff6ace81
+	fromColumn: fct_feedback.feedback_date
+	toColumn: dim_date.date_day
+
+relationship 77f486b3-3ad1-0516-c77a-85db02706511
+	fromColumn: kpi_product_weekly.week_start
+	toColumn: dim_date.date_day
+
+relationship 8ef29d65-0aee-61f0-7db1-d4046901bd95
+	fromColumn: fct_stops.source
+	toColumn: dim_source.source
+
+relationship c0dc6c87-ce5f-d29f-3ca6-ecacca44e7f3
+	fromColumn: fct_routes.source
+	toColumn: dim_source.source
+
+relationship ab2bb286-a012-f8d0-fc26-df631f554630
+	fromColumn: fct_feedback.source
+	toColumn: dim_source.source
+
+relationship b3fafd14-d6ba-74ba-6d39-9383030dd4d3
+	fromColumn: kpi_product_weekly.source
+	toColumn: dim_source.source
+
+relationship 47e3b29d-1b24-11ce-7cc0-c27bda3549d6
+	fromColumn: kpi_retention_cohort.source
+	toColumn: dim_source.source
+

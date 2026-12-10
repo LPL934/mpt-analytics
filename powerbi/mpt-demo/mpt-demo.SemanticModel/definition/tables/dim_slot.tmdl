@@ -1,0 +1,52 @@
+table dim_slot
+	lineageTag: 4662e0be-88f8-4676-bfc0-8f71f46dedf6
+
+	column slot_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 291b58a6-4e76-4313-870c-5bfcf269e850
+		summarizeBy: none
+		sourceColumn: slot_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column slot_start_min
+		dataType: int64
+		formatString: 0
+		lineageTag: b455a9fa-61af-4b2d-8b5c-b2e3f56254ef
+		summarizeBy: none
+		sourceColumn: slot_start_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column slot_label
+		dataType: string
+		lineageTag: cc707043-698a-444d-a2ab-98bc7d305ff9
+		summarizeBy: none
+		sourceColumn: slot_label
+		sortByColumn: slot_id
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_part
+		dataType: string
+		lineageTag: 49024d22-a81f-44ce-b8e4-9e4be1f065f0
+		summarizeBy: none
+		sourceColumn: day_part
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_slot = m
+		mode: import
+		source =
+				let
+				    Source = LireTable ("dim_slot")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

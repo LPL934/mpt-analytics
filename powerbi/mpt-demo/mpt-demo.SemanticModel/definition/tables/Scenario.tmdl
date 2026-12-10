@@ -1,0 +1,37 @@
+table Scenario
+	lineageTag: 94b6c97c-6234-46a1-b6fd-fe32f7c4345c
+
+	column Scénario
+		lineageTag: 5ef60e76-9fd9-48c8-9b48-0f519cf2c105
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Scénario]
+		sortByColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	column ordre
+		formatString: 0
+		lineageTag: 51f01eeb-852d-47ab-80f1-cd3d65d31fe4
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [ordre]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Scenario = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Scénario", STRING,
+				    "ordre", INTEGER,
+				    {
+				        { "Bas", 1 },
+				        { "Central", 2 },
+				        { "Haut", 3 }
+				    }
+				)
+
+	annotation PBI_Id = f3de71b4a79745caab8d5dbd7c524b29
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "mpt-demo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "03debd7c-7e29-4707-93f9-dd6011f0a2bb"
+  }
+}

@@ -1,0 +1,216 @@
+table dim_org
+	lineageTag: c0b45707-1407-42e1-8704-62eef5e26e94
+
+	column org_key
+		dataType: string
+		isHidden
+		lineageTag: 09cbfdff-d825-48b5-b09b-a2ee405b07d6
+		summarizeBy: none
+		sourceColumn: org_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column metier
+		dataType: string
+		lineageTag: 6b463688-6ba7-4632-b59a-c1434ca908d0
+		summarizeBy: none
+		sourceColumn: metier
+
+		annotation SummarizationSetBy = Automatic
+
+	column famille
+		dataType: string
+		lineageTag: f7534e33-bf73-4be5-a73d-86af66cbe039
+		summarizeBy: none
+		sourceColumn: famille
+
+		annotation SummarizationSetBy = Automatic
+
+	column plan
+		dataType: string
+		lineageTag: 04792769-0048-4a54-9f21-ee998c5da65c
+		summarizeBy: none
+		sourceColumn: plan
+
+		annotation SummarizationSetBy = Automatic
+
+	column working_days
+		dataType: string
+		lineageTag: b13ec391-f43d-4652-a137-d85d0882c8d6
+		summarizeBy: none
+		sourceColumn: working_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7754f5a3-3a40-4128-bcef-c832e3427939
+		summarizeBy: none
+		sourceColumn: created_date
+
+		variation Variation
+			isDefault
+			relationship: 16b84b1f-1e2c-4792-8e68-bbb1fcacca7a
+			defaultHierarchy: LocalDateTable_e9c588c0-629d-419c-afd6-2358e738f0a0.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cohort_week
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 001352e6-94ca-49b5-ab79-047dcd6f209a
+		summarizeBy: none
+		sourceColumn: cohort_week
+
+		variation Variation
+			isDefault
+			relationship: 1604de17-ea82-460b-9976-f37e0c712074
+			defaultHierarchy: LocalDateTable_765da64d-540d-4c72-ad8b-0f8d6eb0aa98.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column active_drivers
+		dataType: int64
+		formatString: 0
+		lineageTag: e8b181e9-b5b1-48be-b3d7-f1577bf5f9dc
+		summarizeBy: sum
+		sourceColumn: active_drivers
+
+		annotation SummarizationSetBy = Automatic
+
+	column size_class
+		dataType: string
+		lineageTag: 324bf406-3336-4511-b8b1-188030080f43
+		summarizeBy: none
+		sourceColumn: size_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_route_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 809c9411-dc32-4f91-9b8a-fcd0cd6aa95a
+		summarizeBy: none
+		sourceColumn: first_route_date
+
+		variation Variation
+			isDefault
+			relationship: 915738f7-85b1-4b29-9f47-e9775555bd23
+			defaultHierarchy: LocalDateTable_1a4a7aa8-19fa-4553-ab69-0d66831bb1b5.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_route_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: dc4c03fa-709a-4a75-9644-68c58d3bd473
+		summarizeBy: none
+		sourceColumn: last_route_date
+
+		variation Variation
+			isDefault
+			relationship: 495a4819-d510-4aab-bf77-e117690341c1
+			defaultHierarchy: LocalDateTable_5fe42b78-92cc-483b-afc7-dae7dcc36af0.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column routes_count
+		dataType: int64
+		formatString: 0
+		lineageTag: be509169-daaf-4714-b46b-b899659a9801
+		summarizeBy: sum
+		sourceColumn: routes_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_published_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 80e1aa60-7603-4c7e-8cc1-fa8d4c7bfdaa
+		summarizeBy: none
+		sourceColumn: first_published_date
+
+		variation Variation
+			isDefault
+			relationship: 33ae1887-da4d-41ba-8941-7ed2406f2e06
+			defaultHierarchy: LocalDateTable_5adf130a-140b-41aa-a4ce-2d19b6b299d3.'Hiérarchie de dates'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_activated_7d
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 7ab07264-a84b-40e8-9020-971162b3f362
+		summarizeBy: none
+		sourceColumn: is_activated_7d
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_activation_window_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9bc91d00-476b-4218-af2b-3d57f992ce41
+		summarizeBy: none
+		sourceColumn: is_activation_window_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_deleted
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 178a211d-157b-4b1e-b810-196e40c86c61
+		summarizeBy: none
+		sourceColumn: is_deleted
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_unknown_org
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 12020fcf-6284-4ae8-ab58-d43cf305d978
+		summarizeBy: none
+		sourceColumn: is_unknown_org
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 60e21950-c1c1-495f-b17d-1035c9a79317
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_version
+		dataType: string
+		lineageTag: 3726ec4b-0f03-48ad-906c-6fd5ad7e6067
+		summarizeBy: none
+		sourceColumn: scenario_version
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_org = m
+		mode: import
+		source =
+				let
+				    Source = LireTable("dim_org")
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
