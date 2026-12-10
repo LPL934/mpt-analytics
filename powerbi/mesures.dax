@@ -12,10 +12,11 @@
 
 // Source des données. Reliée à la colonne source de chaque table de faits et de KPI (pas aux dimensions,
 // pour éviter deux chemins de filtre vers la même table).
+// DAX ne distingue pas la casse : « source » et « Source » seraient la même colonne, d'où « Libellé ».
 dim_source =
 DATATABLE (
     "source", STRING,
-    "Source", STRING,
+    "Libellé", STRING,
     {
         { "simulated", "Simulé" },
         { "real", "Réel" }
@@ -115,24 +116,21 @@ planned_late_failure_share = IF ( [is_publishable], DIVIDE ( [planned_late_failu
 // Part du coût portée par les 20 % de créneaux les plus coûteux. Un créneau = métier × jour de semaine
 // × tranche de 30 min. Calculée à la volée : suit les filtres de la page et le scénario.
 // Contrôle : sur toute la période en simulé, central, elle doit égaler la table kpi_failure_concentration (≈ 70 %).
+// Variables préfixées par « _ » : un nom comme « cells » est un mot réservé d'Analysis Services et fait échouer la mesure.
 failure_cost_top20_slots_share =
-VAR cells =
-    FILTER (
-        ADDCOLUMNS (
-            SUMMARIZE (
-                FILTER ( fct_stops, fct_stops[is_statued] = TRUE () && NOT ISBLANK ( fct_stops[slot_id] ) ),
-                fct_stops[metier],
-                dim_date[weekday_num],
-                fct_stops[slot_id]
-            ),
-            "@cost", [failure_cost_eur_raw]
+VAR _cellules =
+    ADDCOLUMNS (
+        CALCULATETABLE (
+            SUMMARIZE ( fct_stops, fct_stops[metier], dim_date[weekday_num], fct_stops[slot_id] ),
+            fct_stops[is_statued] = TRUE (),
+            NOT ISBLANK ( fct_stops[slot_id] )
         ),
-        NOT ISBLANK ( [@cost] )
+        "@cout", [failure_cost_eur_raw]
     )
-VAR topCount = ROUNDUP ( COUNTROWS ( cells ) * 0.2, 0 )
-VAR topCells = TOPN ( topCount, cells, [@cost], DESC )
+VAR _nbTop = ROUNDUP ( COUNTROWS ( _cellules ) * 0.2, 0 )
+VAR _top = TOPN ( _nbTop, _cellules, [@cout], DESC )
 RETURN
-    IF ( [is_publishable], DIVIDE ( SUMX ( topCells, [@cost] ), SUMX ( cells, [@cost] ) ) )
+    IF ( [is_publishable], DIVIDE ( SUMX ( _top, [@cout] ), SUMX ( _cellules, [@cout] ) ) )
 
 // Fourchette affichée sous chaque montant, par exemple « 65 k€ à 320 k€ ».
 failure_cost_eur_range =
@@ -175,13 +173,13 @@ orgs_active = IF ( [weekly_is_publishable], SUM ( kpi_product_weekly[orgs_active
 
 // Carte « espaces actifs » : dernière semaine terminée.
 orgs_active_last_week =
-VAR lastWeek =
+VAR _derniereSemaine =
     CALCULATE (
         MAX ( kpi_product_weekly[week_start] ),
         kpi_product_weekly[is_complete_week] = TRUE ()
     )
 RETURN
-    CALCULATE ( [orgs_active], kpi_product_weekly[week_start] = lastWeek )
+    CALCULATE ( [orgs_active], kpi_product_weekly[week_start] = _derniereSemaine )
 
 team_adoption_rate =
 IF (
@@ -206,17 +204,17 @@ IF (
 // dim_org n'est pas reliée à dim_source : TREATAS lui applique la source choisie dans le segment.
 // Les espaces trop récents (fenêtre de 7 jours non écoulée) et les espaces inconnus sont exclus.
 activation_rate_7d =
-VAR orgs =
+VAR _espaces =
     CALCULATETABLE (
         dim_org,
         dim_org[is_activation_window_complete] = TRUE (),
         dim_org[is_unknown_org] = FALSE (),
         TREATAS ( VALUES ( dim_source[source] ), dim_org[source] )
     )
-VAR created = COUNTROWS ( orgs )
-VAR activated = COUNTROWS ( FILTER ( orgs, dim_org[is_activated_7d] = TRUE () ) )
+VAR _crees = COUNTROWS ( _espaces )
+VAR _actives = COUNTROWS ( FILTER ( _espaces, dim_org[is_activated_7d] = TRUE () ) )
 RETURN
-    IF ( created >= 5, DIVIDE ( activated, created ) )
+    IF ( _crees >= 5, DIVIDE ( _actives, _crees ) )
 
 // Rétention : part d'une cohorte ayant publié pendant la semaine N. Matrice : lignes cohort_week, colonnes week_n.
 retention_week_n =
